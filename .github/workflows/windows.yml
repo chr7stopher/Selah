@@ -49,6 +49,8 @@ jobs:
             build-linux/pictures/compare-dark.png
             build-linux/pictures/bookshelf-dark.png
             build-linux/pictures/overlay.png
+            build-linux/pictures/section.png
+            build-linux/pictures/promises-dark.png
       - name: Package Selah for Windows
         run: |
           export LD_LIBRARY_PATH="$QT/gcc_64/lib"

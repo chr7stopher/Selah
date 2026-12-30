@@ -5,21 +5,21 @@ The overlay is an optional reading card for breaks and queues. Try it over the t
 ## Read by section
 
 1. Start Selah. The **Insert** shortcut is ready automatically. Open a passage in the Bible reader to choose a starting point. In Compare, the card uses the translation on the left.
-2. Press **Insert** over the main Selah window to try it, or focus a windowed or borderless game and press **Insert** there. The card opens to the page containing your selected verse. Mouse clicks pass through it.
+2. Press **Insert** over the main Selah window to try it, or focus a windowed or borderless game and press **Insert** there. The card opens to the full section containing your selected verse. Mouse clicks pass through it.
 
 Uncheck **View → Game overlay** to free Insert for the rest of this session. If another app already has Insert, Selah leaves the option unchecked and shows a message. Free the key, then check the option to retry.
 
 | Key | Action |
 | --- | --- |
 | **Insert** | Show or hide the card. Hiding it releases all four arrows. |
-| **← / →** | Jump to the start of the previous or next section. From the last section, Right opens the next chapter. From the first, Left opens the previous chapter’s last section. |
-| **↑ / ↓** | Read one page at a time, continuing into the neighboring section at either end. |
+| **← or ↑** | Previous section. From the first section, go to the previous chapter’s last section. |
+| **→ or ↓** | Next section. From the last section, go to the next chapter’s first section. |
 
-The header shows your section within the chapter. The gold segment marks that section. **Page** in the footer counts the screens of text in the current section. For example, Genesis 14:17–24 starts at **Section 3/3** and **Page 1**. Resizing the window can change the number of pages without changing sections.
+The gold segment marks your section within the chapter. For example, Genesis 14:17–24 is **Section 3/3**. All eight verses appear together. For longer readings, the card can widen, use two columns or reduce the text size. Enlarge the game window if the text looks too small.
 
 The card follows the same boundaries as **One section** in the reader, even in Whole chapter mode. Both pairs of arrows continue across books and stop at the ends of the Bible.
 
-Switching windows or minimizing the game hides the card. Press Insert to return to your page during the same session. Choosing a different verse or translation in the reader gives the card a new starting point. Only the main reader writes study progress.
+Switching windows or minimizing the game hides the card. Press Insert to return to your section during the same session. Choosing a different verse or translation in the reader gives the card a new starting point. Only the main reader writes study progress.
 
 If the card does not appear, check the Selah status bar for an unavailable shortcut. Allow at least 320 × 240 logical pixels of visible space on one monitor. Exclusive fullscreen can cover desktop windows. If a title restricts overlays, leave this feature off and use Selah between sessions. Full desktop recordings may include the card.
 
@@ -38,15 +38,15 @@ powershell.exe -NoProfile -STA -File .\tests\overlay-lab\scene.ps1 -Borderless
 | Press Insert | John 14:1–14 and the edition appear over the moving scene. The focus loss count stays unchanged. |
 | Click through the verse text and press Space | Both counters advance. The scene keeps focus. |
 | Press → three times, then ← | The card shows John 14:15–24, 14:25–31, 15:1–8 and 14:25–31. The scene's Arrows counter stays unchanged. |
-| Press →, ↑, then ↓ | Move from the first page of John 15 back to the last page of John 14 and forward again. |
+| Press →, ↑, then ↓ | See John 15:1–8, then John 14:25–31, then John 15:1–8 again. |
 | Press Insert again and tap all four arrows | The card hides and the Arrows counter advances four times. |
 | Press Insert to reopen | The card resumes at John 15:1–8. |
-| Open Esther 8:9 in Selah and repeat at a large font size | Navigate all pages forward and back without cutting off any text. |
+| Open Esther 8:9 in Selah and repeat at a large font size | The whole section fits on one card, including the final verse. |
 | Move or resize the window, including across monitors with different scaling | The card follows the visible part of the window. |
 | Alt+Tab, minimize or close the scene | The card disappears. It stays hidden when the scene regains focus. |
 | Disable the feature in View and try the shortcut again | Selah leaves the key combination free. |
 
-The Qt UI tests cover section and page counts, card sizing, navigation, window flags, theme contrast and progress. The Windows smoke test runs the scene's `-SelfTest` mode, starts the packaged reader and checks that only Insert is reserved at launch. The table above requires an interactive desktop. These checks cannot establish approval by a game or anti-cheat provider.
+The Qt UI tests cover whole sections and their numbers, card sizing, navigation, window flags, theme contrast and progress. The Windows smoke test runs the scene's `-SelfTest` mode, starts the packaged reader and checks that only Insert is reserved at launch. The table above requires an interactive desktop. These checks cannot establish approval by a game or anti-cheat provider.
 
 ## How it works
 

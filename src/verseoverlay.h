@@ -3,8 +3,7 @@
 #include <QTextLayout>
 #include <QWidget>
 
-// An independent reading position. Paging here never records progress or
-// changes the open chapter, selection, or saved word in the main reader.
+// The overlay's session position is independent of saved reading progress.
 class VerseOverlay : public QWidget {
 public:
   explicit VerseOverlay(Bible &bible);
@@ -13,21 +12,20 @@ public:
   void navigate(Qt::Key key);
   Range current() const { return section; }
   SectionPosition sectionPosition() const { return position; }
-  int pageCount() const { return (lines.lineCount() + perPage - 1) / perPage; }
-  int pageIndex() const { return page; }
+  bool fitsSection() const;
 protected:
   void paintEvent(QPaintEvent *) override;
 private:
   void loadSection(Ref verse);
-  void layoutSection();
+  QSize layoutSection(const QSize &available);
   Bible &bible;
   Ref source;
   Range section;
   SectionPosition position;
-  int edition = 0;
+  int edition = 0, points = 12;
   QRect area;
   QTextLayout lines;
   QList<int> verseStarts;
-  int startOffset = 0;
-  int page = 0, perPage = 1, lead = 0;
+  int split = 0, lead = 0, columnWidth = 0, rows = 0;
+  qreal scale = 1;
 };

@@ -318,8 +318,8 @@ void showShortcuts(QWidget *parent) {
 #ifdef Q_OS_WIN
   h += "<tr><td colspan='2' style='padding-top:12px;color:" + Theme::now().heading.name() + "'>Game overlay</td></tr>"
        "<tr><td><b>Insert</b></td><td>Show or hide the overlay. Ready at startup. Uncheck Game overlay in View to release Insert for this session.</td></tr>"
-       "<tr><td><b>← / →</b></td><td>Previous or next section. Keep going across chapters and books in either direction.</td></tr>"
-       "<tr><td><b>↑ / ↓</b></td><td>Read one page at a time. Keep going to enter the previous or next section.</td></tr>";
+       "<tr><td><b>← or ↑</b></td><td>Previous section. At the start of a chapter, return to the last section of the previous chapter.</td></tr>"
+       "<tr><td><b>→ or ↓</b></td><td>Next section. Each card shows the full section, continuing across chapters and books.</td></tr>";
 #endif
   page->setHtml(h + "</table>");
   v->addWidget(page);

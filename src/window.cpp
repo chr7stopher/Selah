@@ -360,7 +360,7 @@ void Window::menus() {
   overlayAction->setStatusTip("Insert is enabled at startup. Uncheck to release it for this session.");
   connect(overlayAction, &QAction::triggered, this, [this](bool on) {
     if (!overlay->enable(on)) { overlayAction->setChecked(false); return; }
-    statusBar()->showMessage(on ? "Insert toggles the overlay. ← → for sections, ↑ ↓ for pages." : "Game overlay off for this session", 8000);
+    statusBar()->showMessage(on ? "Insert toggles the overlay. ← ↑ previous section, → ↓ next section." : "Game overlay off for this session", 8000);
   });
 #endif
   look->addSeparator();
