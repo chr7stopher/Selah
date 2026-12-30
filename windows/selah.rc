@@ -1,5 +1,11 @@
 #include <winver.h>
-1 ICON "Selah.ico"
+#include "resource.h"
+IDI_SELAH ICON "Selah.ico"
+STRINGTABLE
+BEGIN
+  IDS_SELAH_NAME "Selah Bible reader"
+END
+
 1 VERSIONINFO
 FILEVERSION 2,0,0,0
 PRODUCTVERSION 2,0,0,0

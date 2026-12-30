@@ -49,6 +49,7 @@ private:
   TitleBar *bar = nullptr;           // null with the system title bar
 #ifdef Q_OS_WIN
   OverlayHost *overlay = nullptr;
+  QAction *overlayAction = nullptr;
 #endif
   QTabBar *tabs;
   QStackedWidget *pages;

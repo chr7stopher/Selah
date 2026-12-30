@@ -102,8 +102,8 @@ void OverlayHost::toggle() {
   if (target) return dismiss();
   HWND window = GetForegroundWindow();
   if (!window || window == GetDesktopWindow() || window == GetShellWindow() ||
-      QWidget::find(reinterpret_cast<WId>(window))) {
-    owner->statusBar()->showMessage("Switch to another app, then press Insert.", 6000);
+      (window != receiver && QWidget::find(reinterpret_cast<WId>(window)))) {
+    owner->statusBar()->showMessage("Focus the main reader or your game, then press Insert.", 6000);
     return;
   }
   area = clientArea(window);

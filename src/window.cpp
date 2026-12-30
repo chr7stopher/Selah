@@ -162,6 +162,11 @@ Window::Window(Bible &b, Study &s) : bible(b), study(s) {
   reader->restore();
   lastPage = study.setting("lastPage").toInt() == 2 ? 2 : 0;
   setPage(study.gold().ok() ? 1 : study.setting("page", "0").toInt());
+#ifdef Q_OS_WIN
+  // Register only Insert after the window and the reader are ready.
+  overlay = new OverlayHost(this, bible, reader);
+  overlayAction->setChecked(overlay->enable(true));
+#endif
 }
 
 void Window::applyTheme() {
@@ -350,13 +355,12 @@ void Window::menus() {
   auto *look = menuRow->addMenu("&View");
   add(look, "Study pane", {QKeySequence("U")}, [this] { reader->toggleStudy(!reader->studyShown()); }, true);
 #ifdef Q_OS_WIN
-  auto *game = look->addAction("Game overlay (Insert)");
-  game->setCheckable(true);
-  game->setStatusTip("Enable for this session. Insert toggles the overlay. Use ← → for sections and ↑ ↓ for pages.");
-  connect(game, &QAction::triggered, this, [this, game](bool on) {
-    if (!overlay) overlay = new OverlayHost(this, bible, reader);
-    if (!overlay->enable(on)) { game->setChecked(false); return; }
-    statusBar()->showMessage(on ? "Press Insert in your game. ← → for sections, ↑ ↓ for pages." : "Game overlay off", 8000);
+  overlayAction = look->addAction("Game overlay (Insert)");
+  overlayAction->setCheckable(true);
+  overlayAction->setStatusTip("Insert is enabled at startup. Uncheck to release it for this session.");
+  connect(overlayAction, &QAction::triggered, this, [this](bool on) {
+    if (!overlay->enable(on)) { overlayAction->setChecked(false); return; }
+    statusBar()->showMessage(on ? "Insert toggles the overlay. ← → for sections, ↑ ↓ for pages." : "Game overlay off for this session", 8000);
   });
 #endif
   look->addSeparator();

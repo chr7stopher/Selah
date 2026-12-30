@@ -12,6 +12,7 @@ public:
   void place(const QRect &area);
   void navigate(Qt::Key key);
   Range current() const { return section; }
+  SectionPosition sectionPosition() const { return position; }
   int pageCount() const { return (lines.lineCount() + perPage - 1) / perPage; }
   int pageIndex() const { return page; }
 protected:
@@ -22,6 +23,7 @@ private:
   Bible &bible;
   Ref source;
   Range section;
+  SectionPosition position;
   int edition = 0;
   QRect area;
   QTextLayout lines;

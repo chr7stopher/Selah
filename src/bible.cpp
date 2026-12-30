@@ -174,13 +174,15 @@ Ref Bible::adjacent(int b, int c, int step) const {
   return length(b, c) ? Ref{b, c, 0} : Ref{};
 }
 
-Range Bible::section(int b, int c, int v) const {
+Range Bible::section(int b, int c, int v, SectionPosition *position) const {
   const QList<int> ends = sections.value(b - 1).value(c - 1);
-  int start = 1;
-  for (int end : ends) {
-    if (end >= qMin(v, length(b, c))) return {b, c, start, end};
-    start = end + 1;
+  const int verse = qMin(v, length(b, c));
+  for (int i = 0; i < ends.size(); ++i) {
+    if (verse > ends[i]) continue;
+    if (position) *position = {i + 1, int(ends.size())};
+    return {b, c, i ? ends[i - 1] + 1 : 1, ends[i]};
   }
+  if (position) *position = {};
   return {b, c, 1, length(b, c)};
 }
 

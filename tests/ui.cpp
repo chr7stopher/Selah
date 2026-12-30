@@ -80,6 +80,42 @@ int main(int argc, char **argv) {
     CHECK(card.windowFlags().testFlag(Qt::WindowDoesNotAcceptFocus));
     CHECK(card.windowFlags().testFlag(Qt::WindowStaysOnTopHint));
     CHECK(card.testAttribute(Qt::WA_ShowWithoutActivating));
+    // Genesis 14:17 is on page one of the third and final section.
+    const int kjv = bible.editionIndex("KJV");
+    const auto checkPosition = [&](int number, int total) {
+      const SectionPosition pos = card.sectionPosition();
+      CHECK(pos.number == number && pos.total == total);
+      CHECK(card.accessibleName().contains(QString("Section %1 of %2").arg(number).arg(total)));
+      CHECK(card.accessibleName().contains(QString("Page %1 of %2").arg(card.pageIndex() + 1).arg(card.pageCount())));
+    };
+    card.start({1, 14, 17}, kjv, 12);
+    card.place(large);
+    CHECK(card.current() == (Range{1, 14, 17, 24}) && card.pageIndex() == 0 && card.pageCount() > 1);
+    checkPosition(3, 3);
+    Theme::apply("ocean-light");
+    CHECK(card.grab().save(out + "/overlay.png"));
+    Theme::apply("ocean-dark");
+    card.navigate(Qt::Key_Down);
+    card.place(large);
+    CHECK(card.pageIndex() == 1);
+    checkPosition(3, 3);
+    card.start({1, 14, 17}, kjv, 12);
+    card.place(large);
+    CHECK(card.pageIndex() == 1);
+    checkPosition(3, 3);
+    card.place(small);
+    checkPosition(3, 3);
+    card.navigate(Qt::Key_Right);
+    card.place(small);
+    CHECK(card.current().c == 15 && card.pageIndex() == 0);
+    checkPosition(1, 2);
+    card.navigate(Qt::Key_Left);
+    card.place(large);
+    CHECK(card.current().c == 14 && card.pageIndex() == 0);
+    checkPosition(3, 3);
+    card.navigate(Qt::Key_Left);
+    card.place(large);
+    checkPosition(2, 3);
     const Range first = bible.section(43, 14, 1), last = bible.section(43, 14, 31);
     const Range next = bible.section(43, 15, 1);
     card.start(first.start(), edition, 13);
@@ -88,7 +124,6 @@ int main(int argc, char **argv) {
     CHECK(card.accessibleName().contains(bible.label(first)));
     for (int v = first.first; v <= first.last; ++v)
       CHECK(card.accessibleDescription().contains(bible.verse(edition, {43, 14, v})));
-    CHECK(card.grab().save(out + "/overlay.png"));
     // Jump straight to the next section, even with unread pages left.
     card.navigate(Qt::Key_Right);
     CHECK(card.current() == bible.section(43, 14, first.last + 1) && card.pageIndex() == 0);

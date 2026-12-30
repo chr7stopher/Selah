@@ -4,15 +4,18 @@ The overlay is an optional reading card for breaks and queues. Try it over the t
 
 ## Read by section
 
-1. Open a passage in the Bible reader. Choose the translation you want on the left in Compare.
-2. Check **View → Game overlay**. Selah reserves **Insert** until you uncheck the option or exit. You can minimize Selah.
-3. Focus a windowed or borderless game and press **Insert**. The card opens to the page containing your selected verse near the lower right of the window. Mouse clicks continue to the game.
+1. Start Selah. The **Insert** shortcut is ready automatically. Open a passage in the Bible reader to choose a starting point. In Compare, the card uses the translation on the left.
+2. Press **Insert** over the main Selah window to try it, or focus a windowed or borderless game and press **Insert** there. The card opens to the page containing your selected verse. Mouse clicks pass through it.
+
+Uncheck **View → Game overlay** to free Insert for the rest of this session. If another app already has Insert, Selah leaves the option unchecked and shows a message. Free the key, then check the option to retry.
 
 | Key | Action |
 | --- | --- |
 | **Insert** | Show or hide the card. Hiding it releases all four arrows. |
 | **← / →** | Jump to the start of the previous or next section. From the last section, Right opens the next chapter. From the first, Left opens the previous chapter’s last section. |
 | **↑ / ↓** | Read one page at a time, continuing into the neighboring section at either end. |
+
+The header shows your section within the chapter. The gold segment marks that section. **Page** in the footer counts the screens of text in the current section. For example, Genesis 14:17–24 starts at **Section 3/3** and **Page 1**. Resizing the window can change the number of pages without changing sections.
 
 The card follows the same boundaries as **One section** in the reader, even in Whole chapter mode. Both pairs of arrows continue across books and stop at the ends of the Bible.
 
@@ -31,7 +34,7 @@ powershell.exe -NoProfile -STA -File .\tests\overlay-lab\scene.ps1 -Borderless
 
 | Try | Expected result |
 | --- | --- |
-| Open John 14:1 in Selah, enable the overlay, focus the scene and tap an arrow | The Arrows counter advances and shows the direction. |
+| Start Selah, open John 14:1, focus the scene and tap an arrow | The Arrows counter advances and shows the direction. |
 | Press Insert | John 14:1–14 and the edition appear over the moving scene. The focus loss count stays unchanged. |
 | Click through the verse text and press Space | Both counters advance. The scene keeps focus. |
 | Press → three times, then ← | The card shows John 14:15–24, 14:25–31, 15:1–8 and 14:25–31. The scene's Arrows counter stays unchanged. |
@@ -43,7 +46,7 @@ powershell.exe -NoProfile -STA -File .\tests\overlay-lab\scene.ps1 -Borderless
 | Alt+Tab, minimize or close the scene | The card disappears. It stays hidden when the scene regains focus. |
 | Disable the feature in View and try the shortcut again | Selah leaves the key combination free. |
 
-The Qt UI tests cover card sizing, pagination, navigation, window flags, theme contrast and progress. The Windows smoke test runs the scene's `-SelfTest` mode, which checks five rendered frames offscreen, then starts the packaged reader. The table above requires an interactive desktop. These checks cannot establish approval by a game or anti-cheat provider.
+The Qt UI tests cover section and page counts, card sizing, navigation, window flags, theme contrast and progress. The Windows smoke test runs the scene's `-SelfTest` mode, starts the packaged reader and checks that only Insert is reserved at launch. The table above requires an interactive desktop. These checks cannot establish approval by a game or anti-cheat provider.
 
 ## How it works
 

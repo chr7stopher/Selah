@@ -11,9 +11,52 @@
 #include <QImage>
 #include <QPixmap>
 #include <windows.h>
+#include <shellapi.h>
+#include <shobjidl.h>
+#include <propsys.h>
+#include <initguid.h>
+#include <propkey.h>
+#include <string>
+#include "../windows/resource.h"
+
+namespace {
+constexpr wchar_t appId[] = L"ReadGospel.Selah.Desktop";
+
+// Explorer builds the taskbar's relaunch item separately from Qt's window icon.
+void configureTaskbar(HWND hwnd, bool enable) {
+  IPropertyStore *store = nullptr;
+  if (FAILED(SHGetPropertyStoreForWindow(hwnd, IID_PPV_ARGS(&store)))) return;
+  const auto set = [store](const PROPERTYKEY &key, std::wstring text = {}) {
+    PROPVARIANT value{};
+    if (!text.empty()) {
+      value.vt = VT_LPWSTR;
+      value.pwszVal = text.data(); // SetValue copies the string during this call.
+    }
+    return SUCCEEDED(store->SetValue(key, value));
+  };
+  if (enable) {
+    const auto exe = QDir::toNativeSeparators(QCoreApplication::applicationFilePath()).toStdWString();
+    // Set the identity last so Explorer sees the complete relaunch information.
+    if (set(PKEY_AppUserModel_RelaunchCommand, L"\"" + exe + L"\"") &&
+        set(PKEY_AppUserModel_RelaunchDisplayNameResource, L"@" + exe + L",-" + std::to_wstring(IDS_SELAH_NAME)) &&
+        set(PKEY_AppUserModel_RelaunchIconResource, exe + L",-" + std::to_wstring(IDI_SELAH)))
+      set(PKEY_AppUserModel_ID, appId);
+  } else {
+    // Remove window properties with VT_EMPTY before Qt destroys the HWND.
+    set(PKEY_AppUserModel_ID);
+    set(PKEY_AppUserModel_RelaunchCommand);
+    set(PKEY_AppUserModel_RelaunchDisplayNameResource);
+    set(PKEY_AppUserModel_RelaunchIconResource);
+  }
+  store->Release();
+}
+}
 #endif
 
 int main(int argc, char **argv) {
+#ifdef Q_OS_WIN
+  SetCurrentProcessExplicitAppUserModelID(appId);
+#endif
   QApplication::setApplicationName("Selah Desktop");
   QApplication::setApplicationDisplayName({});
   QApplication::setApplicationVersion(SELAH_VERSION);
@@ -37,7 +80,7 @@ int main(int argc, char **argv) {
 #ifdef Q_OS_WIN
   // Reuse the Explorer icon from selah.rc without shipping a Qt ICO plugin.
   for (int s : {16, 20, 24, 32, 40, 48, 64, 96, 128, 256}) {
-    auto handle = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1),
+    auto handle = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_SELAH),
                                                 IMAGE_ICON, s, s, LR_DEFAULTCOLOR));
     if (!handle) continue;
     icon.addPixmap(QPixmap::fromImage(QImage::fromHICON(handle)));
@@ -76,6 +119,11 @@ int main(int argc, char **argv) {
     return 1;
   }
   Window w(bible, study);
+#ifdef Q_OS_WIN
+  const HWND hwnd = reinterpret_cast<HWND>(w.winId());
+  configureTaskbar(hwnd, true);
+  QObject::connect(&app, &QCoreApplication::aboutToQuit, &w, [hwnd] { configureTaskbar(hwnd, false); });
+#endif
   w.show();
   if (!study.notice.isEmpty()) QMessageBox::warning(&w, "Selah", study.notice);
   if (Welcome::wanted(study)) QMetaObject::invokeMethod(&w, &Window::welcome, Qt::QueuedConnection);

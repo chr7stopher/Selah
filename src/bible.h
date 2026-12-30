@@ -21,6 +21,7 @@ struct Range {
   Ref start() const { return {b, c, first}; }
   bool operator==(const Range &o) const { return b == o.b && c == o.c && first == o.first && last == o.last; }
 };
+struct SectionPosition { int number = 1, total = 1; };  // one-based within the chapter
 struct Edition { QString id, name; };
 struct Author { QString id, name, description; };
 struct Comment { int first = 0, last = 0; QString text; };
@@ -66,7 +67,7 @@ public:
   QString label(const Range &r) const;
   Ref reference(const QString &text, int currentBook = 43) const;
   Ref adjacent(int b, int c, int step) const;
-  Range section(int b, int c, int v) const;
+  Range section(int b, int c, int v, SectionPosition *position = nullptr) const;
   const Group *groupOf(int b) const;
 
   QStringList chapter(int edition, int b, int c);

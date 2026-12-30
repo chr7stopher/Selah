@@ -317,7 +317,7 @@ void showShortcuts(QWidget *parent) {
                : QString("<tr><td colspan='2' style='padding-top:12px;color:%1'>%2</td></tr>").arg(Theme::now().heading.name(), r[1]);
 #ifdef Q_OS_WIN
   h += "<tr><td colspan='2' style='padding-top:12px;color:" + Theme::now().heading.name() + "'>Game overlay</td></tr>"
-       "<tr><td><b>Insert</b></td><td>Enable Game overlay in View first. Show or hide the overlay and release the arrows when hidden.</td></tr>"
+       "<tr><td><b>Insert</b></td><td>Show or hide the overlay. Ready at startup. Uncheck Game overlay in View to release Insert for this session.</td></tr>"
        "<tr><td><b>← / →</b></td><td>Previous or next section. Keep going across chapters and books in either direction.</td></tr>"
        "<tr><td><b>↑ / ↓</b></td><td>Read one page at a time. Keep going to enter the previous or next section.</td></tr>";
 #endif

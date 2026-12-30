@@ -35,7 +35,7 @@ void VerseOverlay::start(Ref verse, int translation, int points) {
 }
 
 void VerseOverlay::loadSection(Ref verse) {
-  section = bible.section(verse.b, verse.c, verse.v);
+  section = bible.section(verse.b, verse.c, verse.v, &position);
   const QStringList chapter = bible.chapter(edition, verse.b, verse.c);
   // Some translations split the last verse of 3 John into two.
   if (section.last == bible.length(verse.b, verse.c))
@@ -51,7 +51,6 @@ void VerseOverlay::loadSection(Ref verse) {
     const QString body = chapter.value(v - 1);
     text += body.isEmpty() ? "No separate verse in " + id + "." : body;
   }
-  setAccessibleName(bible.label(section) + " · " + id);
   setAccessibleDescription(text);
   lines.setText(text);
 }
@@ -79,6 +78,9 @@ void VerseOverlay::place(const QRect &bounds) {
     page = lines.lineForTextPosition(offset).lineNumber() / perPage;
   }
   area = bounds;
+  setAccessibleName(bible.label(section) + " · " + bible.editions[edition].id +
+                    QString(" · Section %1 of %2 · Page %3 of %4")
+                      .arg(position.number).arg(position.total).arg(page + 1).arg(pageCount()));
   const int h = top + qMin(perPage, lines.lineCount() - page * perPage) * lead + bottom;
   setGeometry(bounds.right() + 1 - inset - width(), bounds.bottom() + 1 - inset - h, width(), h);
   update();
@@ -114,16 +116,22 @@ void VerseOverlay::paintEvent(QPaintEvent *) {
   p.setBrush(t.base);
   p.setPen(QPen(t.line, 1));
   p.drawRoundedRect(QRectF(rect()).adjusted(.5, .5, -.5, -.5), 10, 10);
-  p.fillRect(QRect(pad, 36, width() - 2 * pad, 1), t.line);
-  p.fillRect(QRect(pad, 35, (width() - 2 * pad) * (page + 1) / pageCount(), 2), t.goldText);
+  // Each segment represents a section of this chapter, independent of pagination.
+  for (int i = 0; i < position.total; ++i) {
+    const int x = i * (width() - 2 * pad + 3) / position.total;
+    const int end = (i + 1) * (width() - 2 * pad + 3) / position.total;
+    p.fillRect(pad + x, 35, qMax(1, end - x - 3), 2, i + 1 == position.number ? t.goldText : t.line);
+  }
   QFont label = Theme::ui(1, true);
   label.setPixelSize(14);
   p.setFont(label);
   p.setPen(t.accent);
   const QRect heading(pad, 4, width() - 2 * pad, 32);
-  const QString count = pageCount() > 1 ? QString("%1 / %2").arg(page + 1).arg(pageCount()) : QString();
+  const QString count = QString("Section %1/%2").arg(position.number).arg(position.total);
+  const QString title = bible.label(section) + " · " + bible.editions[edition].id;
   const int room = heading.width() - p.fontMetrics().horizontalAdvance(count) - 6;
-  p.drawText(heading, Qt::AlignVCenter | Qt::AlignLeft, p.fontMetrics().elidedText(accessibleName(), Qt::ElideRight, room));
+  p.drawText(heading, Qt::AlignVCenter | Qt::AlignLeft, p.fontMetrics().elidedText(title, Qt::ElideRight, room));
+  p.setPen(t.goldText);
   p.drawText(heading, Qt::AlignVCenter | Qt::AlignRight, count);
   const int first = page * perPage;
   label.setPixelSize(13);
@@ -161,9 +169,12 @@ void VerseOverlay::paintEvent(QPaintEvent *) {
   };
   const QString sections = "← →", pages = "↑ ↓";
   const int left = pad + span(sections, "Section");
-  const QString toggle = left + span(pages, "Page") + span("Insert", "Hide") + pad + 16 > width() ? "Ins" : "Insert";
-  const int right = width() - pad - span(toggle, "Hide");
+  const QString pageLabel = QString("Page %1/%2").arg(page + 1).arg(pageCount());
+  const int middle = span(pages, pageLabel);
+  const bool compact = left + middle + span("Insert", "Hide") + pad + 16 > width();
+  const QString hide = compact ? QString() : QStringLiteral("Hide");
+  const int right = width() - pad - span("Insert", hide) + (compact ? 5 : 0);
   hint(pad, sections, "Section");
-  hint((left + right - span(pages, "Page")) / 2, pages, "Page");
-  hint(right, toggle, "Hide");
+  hint((left + right - middle) / 2, pages, pageLabel);
+  hint(right, "Insert", hide);
 }
