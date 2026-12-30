@@ -7,7 +7,11 @@
 #include <QStatusBar>
 
 namespace {
-constexpr UINT modifiers = MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT;
+struct Arrow { int vk; Qt::Key key; const char *name; };
+constexpr Arrow arrows[] = {
+  {VK_UP, Qt::Key_Up, "Up"}, {VK_DOWN, Qt::Key_Down, "Down"},
+  {VK_LEFT, Qt::Key_Left, "Left"}, {VK_RIGHT, Qt::Key_Right, "Right"}
+};
 
 QRect clientArea(HWND window) {
   RECT client;
@@ -48,17 +52,11 @@ bool OverlayHost::enable(bool on) {
     receiver = nullptr;
   } else if (!receiver) {
     HWND handle = reinterpret_cast<HWND>(owner->winId());
-    if (!handle || !RegisterHotKey(handle, VK_F8, modifiers, VK_F8)) {
-      owner->statusBar()->showMessage("Ctrl+Shift+F8 is unavailable. The overlay is off.", 8000);
+    if (!handle || !RegisterHotKey(handle, VK_F8, MOD_NOREPEAT, VK_F8)) {
+      owner->statusBar()->showMessage("F8 is unavailable. The overlay is off.", 8000);
       return false;
     }
     receiver = handle;
-    // Report an existing conflict while Selah's status bar is still visible.
-    if (!registerNavigation()) {
-      enable(false);
-      return false;
-    }
-    releaseNavigation();
   }
   return true;
 }
@@ -66,28 +64,38 @@ bool OverlayHost::enable(bool on) {
 bool OverlayHost::native(void *message, qintptr *result) {
   const auto *m = static_cast<MSG *>(message);
   if (!receiver || m->message != WM_HOTKEY || m->hwnd != receiver) return false;
-  if (m->wParam == VK_F8) toggle();
-  else if (target && (m->wParam == VK_F7 || m->wParam == VK_F9))
-    refresh(m->wParam == VK_F7 ? -1 : 1);
-  else return false;
-  *result = 0;
-  return true;
+  if (m->wParam == VK_F8) {
+    toggle();
+    *result = 0;
+    return true;
+  }
+  if (!target) return false;
+  for (const auto &arrow : arrows) {
+    if (m->wParam != WPARAM(arrow.vk)) continue;
+    refresh(arrow.key);
+    *result = 0;
+    return true;
+  }
+  return false;
 }
 
 bool OverlayHost::registerNavigation() {
-  const bool previous = RegisterHotKey(receiver, VK_F7, modifiers, VK_F7);
-  if (!previous || !RegisterHotKey(receiver, VK_F9, modifiers, VK_F9)) {
-    if (previous) UnregisterHotKey(receiver, VK_F7);
-    owner->statusBar()->showMessage(previous ? "Ctrl+Shift+F9 is unavailable. Overlay closed."
-                                              : "Ctrl+Shift+F7 is unavailable. Overlay closed.", 8000);
+  // Plain arrows belong to the foreground app until the user opens the card.
+  int acquired = 0;
+  for (const auto &arrow : arrows) {
+    if (RegisterHotKey(receiver, arrow.vk, MOD_NOREPEAT, arrow.vk)) {
+      ++acquired;
+      continue;
+    }
+    while (acquired) UnregisterHotKey(receiver, arrows[--acquired].vk);
+    owner->statusBar()->showMessage(QString("%1 arrow is unavailable. Overlay closed.").arg(arrow.name), 8000);
     return false;
   }
   return true;
 }
 
 void OverlayHost::releaseNavigation() {
-  UnregisterHotKey(receiver, VK_F7);
-  UnregisterHotKey(receiver, VK_F9);
+  for (const auto &arrow : arrows) UnregisterHotKey(receiver, arrow.vk);
 }
 
 void OverlayHost::toggle() {
@@ -95,7 +103,7 @@ void OverlayHost::toggle() {
   HWND window = GetForegroundWindow();
   if (!window || window == GetDesktopWindow() || window == GetShellWindow() ||
       QWidget::find(reinterpret_cast<WId>(window))) {
-    owner->statusBar()->showMessage("Switch to another app, then press Ctrl+Shift+F8.", 6000);
+    owner->statusBar()->showMessage("Switch to another app, then press F8.", 6000);
     return;
   }
   area = clientArea(window);
@@ -108,11 +116,11 @@ void OverlayHost::toggle() {
   timer.start(120);
 }
 
-void OverlayHost::refresh(int direction) {
+void OverlayHost::refresh(Qt::Key key) {
   const QRect next = clientArea(target);
   if (next.isEmpty()) return dismiss();
-  if (!direction && next == area) return;
-  if (direction) card.step(direction);
+  if (key == Qt::Key_unknown && next == area) return;
+  if (key != Qt::Key_unknown) card.navigate(key);
   area = next;
   card.place(area);
 }

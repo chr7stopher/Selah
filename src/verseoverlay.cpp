@@ -63,8 +63,18 @@ void VerseOverlay::place(const QRect &bounds) {
   update();
 }
 
-void VerseOverlay::step(int direction) {
-  if (area.isEmpty() || (direction != 1 && direction != -1)) return;
+void VerseOverlay::navigate(Qt::Key key) {
+  if (area.isEmpty()) return;
+  if (key == Qt::Key_Left || key == Qt::Key_Right) {
+    const Ref chapter = bible.adjacent(ref.b, ref.c, key == Qt::Key_Left ? -1 : 1);
+    if (!chapter.ok()) return;
+    ref = {chapter.b, chapter.c, 1};
+    page = 0;
+    layoutVerse();
+    return;
+  }
+  if (key != Qt::Key_Up && key != Qt::Key_Down) return;
+  const int direction = key == Qt::Key_Up ? -1 : 1;
   const int next = page + direction;
   if (next >= 0 && next < pageCount()) {
     page = next;
@@ -108,9 +118,27 @@ void VerseOverlay::paintEvent(QPaintEvent *) {
     lines.lineAt(first + i).draw(&p, QPointF(pad, top + i * lead));
   label.setPixelSize(12);
   label.setWeight(QFont::Normal);
-  p.setFont(label);
-  p.setPen(t.dim);
-  const QRect keys(pad, height() - bottom + 1, width() - 2 * pad, bottom - 6);
-  p.drawText(keys, Qt::AlignVCenter | Qt::AlignLeft, "Ctrl+Shift");
-  p.drawText(keys, Qt::AlignVCenter | Qt::AlignRight, "F7 Back    F8 Hide    F9 Next");
+  const QFontMetrics fm(label);
+  const int y = height() - 33;
+  const auto hint = [&](int x, const QString &keys, const QString &action) {
+    const int w = fm.horizontalAdvance(keys) + 12;
+    const QRect cap(x, y, w, 21);
+    p.setPen(Qt::NoPen);
+    p.setBrush(t.wash);
+    p.drawRoundedRect(cap, 4, 4);
+    p.setPen(t.accent);
+    p.setFont(label);
+    p.drawText(cap, Qt::AlignCenter, keys);
+    p.setPen(t.dim);
+    p.drawText(QRect(x + w + 5, y, fm.horizontalAdvance(action) + 2, 21), Qt::AlignVCenter | Qt::AlignLeft, action);
+  };
+  const auto span = [&](const QString &keys, const QString &action) {
+    return fm.horizontalAdvance(keys) + 17 + fm.horizontalAdvance(action);
+  };
+  const QString verses = "↑ ↓", chapters = "← →";
+  const int left = pad + span(verses, "Verse");
+  const int right = width() - pad - span("F8", "Hide");
+  hint(pad, verses, "Verse");
+  hint((left + right - span(chapters, "Chapter")) / 2, chapters, "Chapter");
+  hint(right, "F8", "Hide");
 }

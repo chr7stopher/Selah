@@ -10,7 +10,7 @@ public:
   explicit VerseOverlay(Bible &bible);
   void start(Ref verse, int edition, int points);
   void place(const QRect &area);
-  void step(int direction);
+  void navigate(Qt::Key key);
   Ref current() const { return ref; }
   int pageCount() const { return (lines.lineCount() + perPage - 1) / perPage; }
   int pageIndex() const { return page; }

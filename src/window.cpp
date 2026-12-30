@@ -350,13 +350,13 @@ void Window::menus() {
   auto *look = menuRow->addMenu("&View");
   add(look, "Study pane", {QKeySequence("U")}, [this] { reader->toggleStudy(!reader->studyShown()); }, true);
 #ifdef Q_OS_WIN
-  auto *game = look->addAction("Game overlay (Ctrl+Shift+F8)");
+  auto *game = look->addAction("Game overlay (F8)");
   game->setCheckable(true);
-  game->setStatusTip("Enable for this session. Switch to a windowed or borderless game and press Ctrl+Shift+F8.");
+  game->setStatusTip("Enable for this session. F8 toggles the card. Use ↑ ↓ for verses and ← → for chapters.");
   connect(game, &QAction::triggered, this, [this, game](bool on) {
     if (!overlay) overlay = new OverlayHost(this, bible, reader);
     if (!overlay->enable(on)) { game->setChecked(false); return; }
-    statusBar()->showMessage(on ? "Switch to your game. Ctrl+Shift+F8 shows or hides the verse." : "Game overlay off", 8000);
+    statusBar()->showMessage(on ? "Press F8 in your game. ↑ ↓ for verses, ← → for chapters." : "Game overlay off", 8000);
   });
 #endif
   look->addSeparator();

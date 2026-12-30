@@ -5,9 +5,14 @@ The overlay is an optional verse card for breaks and queues. Try it over the tes
 ## Read a verse
 
 1. Open a passage in the Bible reader. Choose the translation you want on the left in Compare.
-2. Check **View → Game overlay**. This enables the shortcut until you turn it off or exit Selah. You can minimize Selah.
-3. Focus a windowed or borderless game. Press **Ctrl+Shift+F8**. A verse appears near the lower right of the window. Mouse clicks continue to the game.
-4. Hold **Ctrl+Shift** and press **F7** for back, **F9** for next or **F8** to hide. For a long verse, read the page count in the corner. The last page leads to the next verse.
+2. Check **View → Game overlay**. Selah reserves **F8** until you uncheck the option or exit. You can minimize Selah.
+3. Focus a windowed or borderless game and press **F8**. A verse appears near the lower right of the window. Mouse clicks continue to the game.
+
+| Key | Action |
+| --- | --- |
+| **F8** | Show or hide the card. Hide it to return the arrows to the game. |
+| **↑ / ↓** | Go back or forward one verse. Long verses turn one page at a time. |
+| **← / →** | Start the previous or next chapter at verse 1, including across books. |
 
 Switching windows or minimizing the game dismisses the card. Reopening it starts at the main reader's selected verse. Only that reader writes your study progress. The overlay never opens automatically.
 
@@ -24,9 +29,11 @@ powershell.exe -NoProfile -STA -File .\tests\overlay-lab\scene.ps1 -Borderless
 
 | Try | Expected result |
 | --- | --- |
-| Open John 14:6 in Selah, enable the overlay, focus the scene and press Ctrl+Shift+F8 | The verse and edition appear over the moving scene. The focus loss count stays unchanged. |
+| Open John 14:6 in Selah, enable the overlay, focus the scene and tap an arrow | The Arrows counter advances and shows the direction. |
+| Press F8 | The verse and edition appear over the moving scene. The focus loss count stays unchanged. |
 | Click through the verse text and press Space | Both counters advance. The scene keeps focus. |
-| Press Ctrl+Shift+F9, then Ctrl+Shift+F7 | The next verse appears, then John 14:6 returns. |
+| Press ↓, ↑, →, then ← | The card shows John 14:7, 14:6, 15:1 and 14:1. The scene's Arrows counter stays unchanged. |
+| Press F8 again and tap all four arrows | The card hides and the Arrows counter advances four times. |
 | Open Esther 8:9 in Selah and repeat at a large font size | Navigate all pages forward and back without cutting off any text. |
 | Move or resize the window, including across monitors with different scaling | The card follows the visible part of the window. |
 | Alt+Tab, minimize or close the scene | The card disappears. It stays hidden when the scene regains focus. |
@@ -36,7 +43,7 @@ The Qt UI tests cover card sizing, pagination, navigation, window flags, theme c
 
 ## How it works
 
-Selah uses [registered Windows shortcuts](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) and a [Qt display-only window](https://doc.qt.io/qt-6/qt.html#WindowType-enum). Pressing the toggle selects the foreground window. Only while the card is visible, Selah checks that window's focus and client rectangle about eight times per second. It retains no list of applications. The two navigation shortcuts are released on dismissal.
+Selah uses [registered Windows shortcuts](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) and a [Qt display-only window](https://doc.qt.io/qt-6/qt.html#WindowType-enum). Pressing F8 selects the foreground window. Only while the card is visible, Selah checks that window's focus and client rectangle about eight times per second. It retains no list of applications. All four arrows are released on dismissal. If an arrow is unavailable, Selah releases any others it just registered and leaves the overlay closed.
 
 The card draws Scripture from Selah's offline database. It needs no administrator access, screen capture, game memory, injected code, graphics hooks or changes to security settings.
 

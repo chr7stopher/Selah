@@ -26,17 +26,28 @@ $scene = [PictureBox]::new()
 $scene.Dock = 'Fill'
 $scene.BackColor = [ColorTranslator]::FromHtml('#11202d')
 $form.Controls.Add($scene)
-$stats = @{ focused = $false; losses = 0; clicks = 0; spaces = 0; last = '-' }
+$stats = @{ focused = $false; losses = 0; clicks = 0; spaces = 0; last = '-'; arrows = 0; lastArrow = '-' }
+$arrows = @([Keys]::Left, [Keys]::Right, [Keys]::Up, [Keys]::Down)
 $form.Add_Activated({ $stats.focused = $true })
 $form.Add_Deactivate({
     $stats.focused = $false
     $stats.losses++
 })
-$form.Add_KeyDown({
+# Treat arrows as input instead of Windows Forms focus navigation.
+$form.Add_PreviewKeyDown({
+    param($sender, $key)
+    if ($key.KeyCode -in $arrows) { $key.IsInputKey = $true }
+})
+$onKeyDown = {
     param($sender, $key)
     if ($key.KeyCode -eq [Keys]::Escape) { $form.Close() }
     if ($key.KeyCode -eq [Keys]::Space) { $stats.spaces++ }
-})
+    if ($key.KeyData -in $arrows) {
+        $stats.arrows++
+        $stats.lastArrow = $key.KeyCode.ToString()
+    }
+}
+$form.Add_KeyDown($onKeyDown)
 $scene.Add_MouseDown({
     param($sender, $click)
     $stats.clicks++
@@ -67,11 +78,12 @@ function Draw-OverlayLabFrame([Graphics]$g, [int]$w, [int]$h, [double]$seconds) 
     }
     $counts = 'Focus losses   {0}      Clicks   {1}      Space   {2}' -f $stats.losses, $stats.clicks, $stats.spaces
     $g.DrawString($counts, $body, $blue, 32, 107)
+    $g.DrawString("Arrows   $($stats.arrows)      Last arrow   $($stats.lastArrow)", $body, $blue, 32, 134)
     # Leave the lower right free for the verse card.
     $labels = @(
         "Last click    $($stats.last)"
-        'Click through the card, then tap Space.'
-        'Both counts should rise. Focus stays here.'
+        'Clicks and Space should always count.'
+        'Arrows should count only with the card off.'
         'Esc closes the scene.'
     )
     $top = $h - 142
@@ -96,6 +108,11 @@ try {
         $graphics = [Graphics]::FromImage($image)
         try {
             $stats.last = '959, 539'
+            foreach ($code in $arrows) {
+                & $onKeyDown $form ([KeyEventArgs]::new($code))
+                if ($stats.lastArrow -ne $code.ToString()) { throw "Missing arrow label for $code" }
+            }
+            if ($stats.arrows -ne 4) { throw 'Expected four arrow presses.' }
             $positions = @(40, 169, 480, 791, 920)
             for ($i = 0; $i -lt $positions.Count; $i++) {
                 $stats.focused = ($i -gt 0)

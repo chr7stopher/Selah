@@ -19,7 +19,7 @@ private:
   bool registerNavigation();
   void releaseNavigation();
   void toggle();
-  void refresh(int direction = 0);
+  void refresh(Qt::Key key = Qt::Key_unknown);
   void dismiss();
 
   Window *owner;

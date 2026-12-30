@@ -317,8 +317,9 @@ void showShortcuts(QWidget *parent) {
                : QString("<tr><td colspan='2' style='padding-top:12px;color:%1'>%2</td></tr>").arg(Theme::now().heading.name(), r[1]);
 #ifdef Q_OS_WIN
   h += "<tr><td colspan='2' style='padding-top:12px;color:" + Theme::now().heading.name() + "'>Game overlay</td></tr>"
-       "<tr><td><b>Ctrl+Shift+F8</b></td><td>Enable Game overlay in View first. Show or hide the current verse over a windowed or borderless game.</td></tr>"
-       "<tr><td><b>Ctrl+Shift+F7 / F9</b></td><td>Previous or next page or verse. Switching away hides the overlay.</td></tr>";
+       "<tr><td><b>F8</b></td><td>Enable Game overlay in View first. Show or hide the verse over a windowed or borderless game.</td></tr>"
+       "<tr><td><b>↑ / ↓</b></td><td>Previous or next verse. Long verses turn one page at a time.</td></tr>"
+       "<tr><td><b>← / →</b></td><td>Start the previous or next chapter. Hiding the overlay releases all four arrows.</td></tr>";
 #endif
   page->setHtml(h + "</table>");
   v->addWidget(page);

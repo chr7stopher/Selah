@@ -84,32 +84,51 @@ int main(int argc, char **argv) {
     card.place(large);
     CHECK(large.contains(card.geometry()));
     CHECK(card.accessibleDescription() == bible.verse(edition, {43, 14, 6}));
-    CHECK(!card.grab().isNull());
-    card.grab().save(out + "/overlay.png");
+    CHECK(card.grab().save(out + "/overlay.png"));
+    card.navigate(Qt::Key_Down);
+    CHECK(card.current() == (Ref{43, 14, 7}));
+    card.navigate(Qt::Key_Up);
+    CHECK(card.current() == (Ref{43, 14, 6}));
+    card.navigate(Qt::Key_Right);
+    CHECK(card.current() == (Ref{43, 15, 1}));
+    card.navigate(Qt::Key_Left);
+    CHECK(card.current() == (Ref{43, 14, 1}));
     card.start({17, 8, 9}, edition, 28); // Esther's long verse needs several pages
     card.place(small);
     CHECK(small.contains(card.geometry()) && card.pageCount() > 1);
     const int pages = card.pageCount();
     for (int i = 1; i <= pages; ++i) {
-      card.step(1);
+      card.navigate(Qt::Key_Down);
       card.place(small);
       CHECK(small.contains(card.geometry()));
       CHECK(card.current().v == (i == pages ? 10 : 9));
     }
-    card.step(-1);
+    card.navigate(Qt::Key_Up);
     CHECK(card.current().v == 9 && card.pageIndex() == pages - 1);
     card.place(large);
     CHECK(large.contains(card.geometry()) && card.pageIndex() < card.pageCount());
+    card.navigate(Qt::Key_Left);
+    CHECK(card.current() == (Ref{17, 7, 1}) && card.pageIndex() == 0);
     card.start({43, 1, 1}, edition, 13);
     card.place(large);
-    card.step(-1);
+    card.navigate(Qt::Key_Up);
     CHECK(card.current().b == 42 && card.current().c == 24);
-    card.step(1);
+    card.navigate(Qt::Key_Down);
+    CHECK(card.current() == (Ref{43, 1, 1}));
+    card.navigate(Qt::Key_Left);
+    CHECK(card.current() == (Ref{42, 24, 1}));
+    card.navigate(Qt::Key_Right);
     CHECK(card.current() == (Ref{43, 1, 1}));
     card.start({1, 1, 1}, edition, 13);
     card.place(large);
-    card.step(-1);
+    card.navigate(Qt::Key_Up);
+    card.navigate(Qt::Key_Left);
     CHECK(card.current() == (Ref{1, 1, 1}));
+    card.start({66, 22, 21}, edition, 13);
+    card.place(large);
+    card.navigate(Qt::Key_Right);
+    card.navigate(Qt::Key_Down);
+    CHECK(card.current() == (Ref{66, 22, 21}));
     CHECK(w.reader->where() == original && !card.isVisible());
   }
 
