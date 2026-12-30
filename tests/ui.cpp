@@ -771,6 +771,14 @@ int main(int argc, char **argv) {
     CHECK(study.setting("theme") == c.id && pick->isChecked());
     const Theme &t = Theme::now();
     CHECK(t.ocean == c.id.startsWith("ocean-"));
+    // A matching list palette alone can miss stale viewport colors. Sample
+    // the empty gutter across rows, allowing for hover and the selected book.
+    const QImage rail = bookList->viewport()->grab().toImage();
+    int paperPixels = 0;
+    const QRgb paperColor = (t.ocean ? t.panel : t.base).rgb();
+    for (int y = 0; y < rail.height(); ++y)
+      paperPixels += rail.pixel(qRound(5 * rail.devicePixelRatio()), y) == paperColor;
+    CHECK(paperPixels > rail.height() / 2);
     if (t.ocean) {
       CHECK(t.dark == (c.id == "ocean-dark"));
       CHECK(t.wash == QColor(t.dark ? "#1f3646" : "#e1ecf3"));

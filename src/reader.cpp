@@ -143,6 +143,7 @@ Reader::Reader(Bible &bi, Study &st, QWidget *parent) : QWidget(parent), bible(b
   chapterMeter->setTextVisible(false);
   strip->addWidget(chapterMeter);
   progress = new QLabel;
+  progress->setContentsMargins(4, 0, 0, 0);
   progress->setObjectName("dim");
   strip->addWidget(progress);
   strip->addSpacing(6);
@@ -262,6 +263,9 @@ void Reader::retheme() {
   QPalette rail = panel;
   rail.setColor(QPalette::Base, t.ocean ? t.panel : t.base);
   books->setPalette(rail);
+  // The scroll area's viewport can retain the previous palette when the
+  // application style sheet is reapplied. It paints the space behind the rows.
+  books->viewport()->setPalette(rail);
   QPalette picker = panel;
   if (t.ocean) {
     picker.setColor(QPalette::ButtonText, t.accent);

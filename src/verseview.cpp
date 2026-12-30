@@ -75,7 +75,7 @@ void VerseView::relayout() {
   const qreal width = viewport()->width();
   QFont number = Theme::ui(1.0, true);
   number.setPointSizeF(points * .68);
-  gutter = QFontMetricsF(number).horizontalAdvance(QString::number(qMax(10, range.last))) + em * 1.25;
+  gutter = QFontMetricsF(number).horizontalAdvance(QString::number(qMax(10, range.last))) + em * 1.5;
   gap = hasOther() ? em * 1.1 : 0;
   // Keep one column at a comfortable line length and center it.
   const qreal full = width - gutter - em * 1.5;
