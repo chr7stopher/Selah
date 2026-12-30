@@ -22,9 +22,17 @@ Select **Bible reader**. In the search box above the text, type **Psalm 23** and
 - **Whole chapter** is the default. **One section** divides the chapter into shorter readings. Selah remembers your choice.
 - **Mark as read** counts the verses you have open. **Undo** reverses that change. Reading chapters in a different order is fine.
 - **Bookshelf** groups the 66 books by testament and type. Select a book to pick up at its first unread verse.
-- Choose **Theme** to switch between Lamplight, Olive grove, Vineyard and Parchment. Use the **−** and **+** buttons to adjust your text size.
+- Choose **Theme → Ocean dark** or **Ocean light** for the colors of the [Read Gospel Bible reader](https://readgospel.com/bible/). New profiles start in Ocean dark. Selah keeps your saved theme, including Lamplight, Olive grove, Vineyard and Parchment. Use **−** and **+** to adjust the text size.
 
 The book groups follow Lifeway’s Bible Bookshelf and Cru’s study guide. Section boundaries use OpenBible.info’s pericope data. [Sources and credits](../SOURCES.txt)
+
+## Read over a game on Windows
+
+Start Selah and press **Insert** to show or hide the card. You can try it over Selah or switch to a windowed or borderless game that allows overlays. Each card shows one complete section. Use **←** or **↑** for the previous section and **→** or **↓** for the next. Both directions continue across chapters and books. Hide the card to give the game its arrow keys back.
+
+Switching away hides the card. Reopening it resumes your section during this session unless you change the selected verse or translation in the main reader. The card ignores clicks and leaves your notes, progress and saved word alone. Uncheck **View → Game overlay** to release Insert for this session. It is enabled automatically the next time you launch Selah.
+
+See [compatibility and the test scene](overlay.md) before using it with a game.
 
 ## Save your place
 

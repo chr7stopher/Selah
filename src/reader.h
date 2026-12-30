@@ -9,6 +9,7 @@ class QFrame;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
+class QProgressBar;
 class QPushButton;
 class QRadioButton;
 class QSplitter;
@@ -94,7 +95,8 @@ private:
   ChapterList *chapters;
   QSplitter *split, *middle;
   bool narrow = false, narrowStudy = false;
-    QLabel *title, *progress, *citeLabel, *studyTitle, *comment, *modern;
+  QLabel *title, *progress, *citeLabel, *studyTitle, *comment, *modern;
+  QProgressBar *chapterMeter;
   QComboBox *editionBox, *otherBox, *authorBox;
   QRadioButton *wholeBtn, *sectionBtn;
   QToolButton *studyBtn;

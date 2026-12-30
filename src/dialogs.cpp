@@ -315,6 +315,12 @@ void showShortcuts(QWidget *parent) {
   for (const auto &r : rows)
     h += *r[0] ? QString("<tr><td><b>%1</b></td><td>%2</td></tr>").arg(QString::fromUtf8(r[0]).replace(' ', "&nbsp;"), r[1])
                : QString("<tr><td colspan='2' style='padding-top:12px;color:%1'>%2</td></tr>").arg(Theme::now().heading.name(), r[1]);
+#ifdef Q_OS_WIN
+  h += "<tr><td colspan='2' style='padding-top:12px;color:" + Theme::now().heading.name() + "'>Game overlay</td></tr>"
+       "<tr><td><b>Insert</b></td><td>Show or hide the overlay. Ready at startup. Uncheck Game overlay in View to release Insert for this session.</td></tr>"
+       "<tr><td><b>← or ↑</b></td><td>Previous section. At the start of a chapter, return to the last section of the previous chapter.</td></tr>"
+       "<tr><td><b>→ or ↓</b></td><td>Next section. Each card shows the full section, continuing across chapters and books.</td></tr>";
+#endif
   page->setHtml(h + "</table>");
   v->addWidget(page);
   d.exec();

@@ -16,7 +16,6 @@ using Phantom::Hsl;
 using Phantom::lerpQColor;
 
 namespace {
-Theme theme;
 QColor shift(const QColor &c, qreal lightness) {
   Hsl h = Hsl::ofQColor(c);
   h.l = Phantom::saturate(h.l + lightness);
@@ -32,14 +31,35 @@ const Base bases[] = {
   {"vineyard", true, "#2c2532", "#201a25", "#ebe5e6", "#c8a9ea", "#6b4a8c", "#e8d283", "#ec9fb4", "#a9bff4", "#f3cc70"},
   // Cream paper with ink blue
   {"parchment", false, "#eadfc8", "#fbf5e6", "#33291d", "#23608c", "#2f6a96", "#8a4312", "#9a3b2e", "#1c5c90", "#f2c96c"}};
-const Base &find(const QString &id) {
-  for (const auto &b : bases) if (id == QLatin1String(b.id)) return b;
-  return bases[0];
+// Match Read Gospel's CSS color-mix(in srgb). Phantom blends in linear light.
+QColor mix(const QColor &paper, const QColor &ink, int percent) {
+  auto channel = [percent](int a, int b) { return (a * (100 - percent) + b * percent + 50) / 100; };
+  return {channel(paper.red(), ink.red()), channel(paper.green(), ink.green()), channel(paper.blue(), ink.blue())};
 }
-Theme make(const Base &b) {
+Theme oceanTheme(bool dark) {
+  Theme t;
+  t.ocean = true;
+  t.dark = dark;
+  t.window = t.base = QColor(dark ? "#11202d" : "#ffffff");
+  t.panel = QColor(dark ? "#1c364b" : "#eff6fb");
+  t.text = QColor(dark ? "#f0f6fc" : "#132e46");
+  t.dim = t.faint = QColor(dark ? "#b8cbd9" : "#46586d");
+  t.line = QColor(dark ? "#394f62" : "#d8e2e9");
+  t.accent = QColor(dark ? "#87d4ff" : "#075f99");
+  t.heading = t.subheading = t.link = t.quote = t.selection = t.accent;
+  t.onSelection = t.base;
+  t.wash = t.quiet = mix(t.base, t.accent, 12);
+  t.hover = mix(t.base, t.panel, 40);
+  t.number = t.goldText = QColor(dark ? "#e2b976" : "#876021");
+  t.gold = QColor("#ffd57e");
+  t.onGold = QColor("#311f08");
+  return t;
+}
+Theme classicTheme(const Base &b) {
   Theme t;
   t.dark = b.dark;
   t.window = QColor(b.window); t.base = QColor(b.base); t.text = QColor(b.text); t.accent = QColor(b.accent);
+  t.panel = t.window;
   t.selection = QColor(b.selection); t.onSelection = Qt::white;
   t.heading = QColor(b.heading); t.subheading = QColor(b.subheading); t.link = QColor(b.link); t.quote = t.accent;
   t.gold = QColor(b.gold); t.onGold = QColor("#211703");
@@ -52,15 +72,23 @@ Theme make(const Base &b) {
   t.quiet = lerpQColor(t.base, t.selection, t.dark ? .40 : .22);
   return t;
 }
+Theme make(const QString &id) {
+  for (const auto &b : bases) if (id == QLatin1String(b.id)) return classicTheme(b);
+  return oceanTheme(id != "ocean-light");
+}
+Theme theme = oceanTheme(true);
 }
 
 const QList<Theme::Choice> &Theme::choices() {
-  static const QList<Choice> list{{"lamplight", "Lamplight", "Dark slate blue with warm amber"}, {"olive", "Olive grove", "Dark green with clay red"},
+  static const QList<Choice> list{
+    {"ocean-dark", "Ocean dark", "Read Gospel • Deep navy with sky blue and gold"},
+    {"ocean-light", "Ocean light", "Read Gospel • White with ink blue and gold"},
+    {"lamplight", "Lamplight", "Dark slate blue with warm amber"}, {"olive", "Olive grove", "Dark green with clay red"},
     {"vineyard", "Vineyard", "Dark plum with soft yellow"}, {"parchment", "Parchment", "Light cream with ink blue"}};
   return list;
 }
 QIcon Theme::swatch(const QString &id) {
-  const Base &b = find(id);
+  const Theme b = make(id);
   QIcon icon;
   for (qreal ratio : {1.0, 1.5, 2.0}) {
     QPixmap pm(QSize(16, 16) * ratio);
@@ -68,13 +96,13 @@ QIcon Theme::swatch(const QString &id) {
     pm.fill(Qt::transparent);
     QPainter p(&pm);
     p.setRenderHint(QPainter::Antialiasing);
-    p.setPen(QPen(QColor(b.accent), 1));
-    p.setBrush(QColor(b.base));
+    p.setPen(QPen(b.accent, 1));
+    p.setBrush(b.base);
     p.drawEllipse(QRectF(1.5, 1.5, 13, 13));
     p.setPen(Qt::NoPen);
-    p.setBrush(QColor(b.accent));
+    p.setBrush(b.accent);
     p.drawPie(QRectF(3.5, 3.5, 9, 9), 90 * 16, 180 * 16);
-    p.setBrush(QColor(b.heading));
+    p.setBrush(b.ocean ? b.goldText : b.heading);
     p.drawPie(QRectF(3.5, 3.5, 9, 9), -90 * 16, 180 * 16);
     p.end();
     icon.addPixmap(pm);
@@ -84,6 +112,14 @@ QIcon Theme::swatch(const QString &id) {
 const Theme &Theme::now() { return theme; }
 
 QColor Theme::group(int i) const {
+  if (ocean) {
+    // Read Gospel's ten section headings, from The Law through Revelation.
+    static const QColor day[] = {"#5357a3", "#825b32", "#b3344c", "#8840ba", "#a33988",
+                                 "#366a79", "#994e32", "#3a6692", "#706231", "#b63233"};
+    static const QColor night[] = {"#acb4ed", "#dda97c", "#dfa4ab", "#c2aadc", "#dda1ca",
+                                   "#83bcce", "#e0a597", "#98b6dc", "#c4b27b", "#dfa4a5"};
+    return dark ? night[i % 10] : day[i % 10];
+  }
   static const int hues[] = {135, 45, 5, 285, 325, 190, 25, 245, 95, 12};
   // HSLuv keeps the brightness the same for every hue.
   return Hsl(hues[i % 10], dark ? .52 : .72, dark ? .73 : .42).toQColor();
@@ -98,23 +134,24 @@ void Theme::primary(QWidget *b) {
 }
 
 QColor Theme::highlight(const QString &name) const {
-  static const QHash<QString, QColor> swatches{{"Yellow", "#e4d579"}, {"Coral", "#f99f91"}, {"Blue", "#8da5ef"},
-    {"Purple", "#bba0e8"}, {"Pink", "#e294be"}, {"Orange", "#eeae69"}};
+  static const QHash<QString, QColor> swatches{{"Yellow", "#f2c85c"}, {"Coral", "#e88870"}, {"Blue", "#78b9eb"},
+    {"Purple", "#b295de"}, {"Pink", "#ea9ac4"}, {"Orange", "#ec9c4a"}};
   return swatches.value(name);
 }
 QColor Theme::highlightWash(const QString &name) const {
+  if (ocean) return mix(base, highlight(name), dark ? 27 : 49);
   return lerpQColor(base, highlight(name), dark ? .075 : .42);
 }
 
 void Theme::apply(const QString &id) {
-  theme = make(find(id));
+  theme = make(id);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
   // Tells Windows to draw matching frames and file dialogs.
   QGuiApplication::styleHints()->setColorScheme(theme.dark ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
 #endif
   const Theme &t = theme;
   QPalette p;
-  const QColor button = shift(t.window, t.dark ? .045 : .02);
+  const QColor button = t.ocean ? t.base : shift(t.window, t.dark ? .045 : .02);
   p.setColor(QPalette::Window, t.window);
   p.setColor(QPalette::WindowText, t.text);
   p.setColor(QPalette::Base, t.base);
@@ -185,6 +222,10 @@ QFont Theme::ui(double scale, bool bold) {
 }
 
 QPixmap Theme::mark(int size, qreal ratio) {
+#ifdef Q_OS_WIN
+  const QIcon icon = QApplication::windowIcon();
+  if (!icon.isNull()) return icon.pixmap(QSize(size, size), ratio);
+#endif
   QPixmap pm(QSize(size, size) * ratio);
   pm.setDevicePixelRatio(ratio);
   pm.fill(Qt::transparent);
@@ -195,8 +236,8 @@ QPixmap Theme::mark(int size, qreal ratio) {
   QPainterPath ribbon;
   ribbon.addPolygon(QPolygonF({{1, 1}, {21, 1}, {21, 27}, {11, 21}, {1, 27}}));
   ribbon.closeSubpath();
-  p.fillPath(ribbon, QColor("#b9c5ff"));
-  p.setPen(QPen(QColor("#121724"), 2.6));
+  p.fillPath(ribbon, theme.ocean ? theme.accent : QColor("#b9c5ff"));
+  p.setPen(QPen(theme.ocean ? theme.onSelection : QColor("#121724"), 2.6));
   p.drawLine(QPointF(11, 5), QPointF(11, 18));
   p.drawLine(QPointF(6, 10), QPointF(16, 10));
   return pm;

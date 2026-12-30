@@ -4,13 +4,23 @@
 #include "reader.h"
 #include "shelf.h"
 #include "theme.h"
+#include "verseoverlay.h"
 #include "window.h"
 #include "welcome.h"
 #include "sqlite3.h"
 #include <QtTest>
 #include <QtWidgets>
+#include <cmath>
 
 static int failures = 0;
+static double contrast(const QColor &ink, const QColor &paper) {
+  const auto luminance = [](const QColor &c) {
+    const auto linear = [](double x) { return x <= .04045 ? x / 12.92 : std::pow((x + .055) / 1.055, 2.4); };
+    return .2126 * linear(c.redF()) + .7152 * linear(c.greenF()) + .0722 * linear(c.blueF());
+  };
+  const double a = luminance(ink), b = luminance(paper);
+  return (qMax(a, b) + .05) / (qMin(a, b) + .05);
+}
 #define CHECK(x) do { if (!(x)) { failures++; qWarning("FAILED line %d: %s", __LINE__, #x); } } while (0)
 static void wait(int ms = 60) { QElapsedTimer t; t.start(); while (t.elapsed() < ms) { QApplication::processEvents(QEventLoop::AllEvents, 10); } }
 static void key(QWidget *w, int k, Qt::KeyboardModifiers m = {}, const QString &text = {}) {
@@ -56,8 +66,81 @@ int main(int argc, char **argv) {
   const auto shot = [&](const QString &name, QWidget *x = nullptr) { wait(120); (x ? x : &w)->grab().save(out + "/" + name + ".png"); };
   w.show();
   wait(200);
+  CHECK(Theme::now().ocean && Theme::now().dark);
   CHECK(w.windowTitle() == "What Jesus promises · Selah");
   shot("promises-dark");
+
+  // The overlay has its own position and never needs focus or game input.
+  {
+    VerseOverlay card(bible);
+    const Ref original = w.reader->where();
+    const int edition = bible.editionIndex("AKJV");
+    const QRect large(100, 50, 1280, 720), small(-350, 70, 320, 240);
+    CHECK(card.windowFlags().testFlag(Qt::WindowTransparentForInput));
+    CHECK(card.windowFlags().testFlag(Qt::WindowDoesNotAcceptFocus));
+    CHECK(card.windowFlags().testFlag(Qt::WindowStaysOnTopHint));
+    CHECK(card.testAttribute(Qt::WA_ShowWithoutActivating));
+    const int kjv = bible.editionIndex("KJV");
+    const auto checkSection = [&](QRect bounds, Range expected, int number, int total, int translation) {
+      card.place(bounds);
+      CHECK(bounds.contains(card.geometry()) && card.fitsSection());
+      CHECK(card.current() == expected);
+      const SectionPosition pos = card.sectionPosition();
+      CHECK(pos.number == number && pos.total == total);
+      CHECK(card.accessibleName().contains(bible.label(expected)));
+      CHECK(card.accessibleName().contains(QString("Section %1 of %2").arg(number).arg(total)));
+      CHECK(!card.accessibleName().contains("page", Qt::CaseInsensitive));
+      for (int v = expected.first; v <= expected.last; ++v)
+        CHECK(card.accessibleDescription().contains(bible.verse(translation, {expected.b, expected.c, v})));
+    };
+
+    // Starting mid-section shows all eight verses on one card.
+    Theme::apply("ocean-light");
+    card.start({1, 14, 20}, kjv, 12);
+    checkSection(large, {1, 14, 17, 24}, 3, 3, kjv);
+    CHECK(card.grab().save(out + "/overlay.png"));
+    Theme::apply("ocean-dark");
+
+    // Each arrow moves exactly one section, including at chapter boundaries.
+    card.navigate(Qt::Key_Down);
+    checkSection(large, {1, 15, 1, 9}, 1, 2, kjv);
+    card.start({1, 14, 20}, kjv, 18); // Reopen after a font change with the reader unchanged.
+    checkSection(small, {1, 15, 1, 9}, 1, 2, kjv);
+    card.navigate(Qt::Key_Up);
+    checkSection(small, {1, 14, 17, 24}, 3, 3, kjv);
+    card.navigate(Qt::Key_Left);
+    checkSection(large, {1, 14, 10, 16}, 2, 3, kjv);
+    card.navigate(Qt::Key_Right);
+    checkSection(large, {1, 14, 17, 24}, 3, 3, kjv);
+
+    // One of the longest sections must reflow without losing its final lines.
+    card.start({15, 10, 44}, edition, 28);
+    for (const QRect &bounds : {large, small, large})
+      checkSection(bounds, {15, 10, 18, 44}, 4, 4, edition);
+    card.navigate(Qt::Key_Up);
+    checkSection(large, {15, 10, 12, 17}, 3, 4, edition);
+    card.navigate(Qt::Key_Down);
+    checkSection(large, {15, 10, 18, 44}, 4, 4, edition);
+
+    // Cross books in either direction, stopping at the ends of the Bible.
+    card.start({43, 1, 1}, edition, 13);
+    checkSection(large, {43, 1, 1, 18}, 1, 5, edition);
+    card.navigate(Qt::Key_Left);
+    checkSection(large, {42, 24, 50, 53}, 5, 5, edition);
+    card.navigate(Qt::Key_Right);
+    checkSection(large, {43, 1, 1, 18}, 1, 5, edition);
+    card.start({1, 1, 1}, edition, 13);
+    card.place(large);
+    card.navigate(Qt::Key_Up);
+    card.navigate(Qt::Key_Left);
+    checkSection(large, {1, 1, 1, 13}, 1, 3, edition);
+    card.start({66, 22, 21}, edition, 13);
+    card.place(large);
+    card.navigate(Qt::Key_Right);
+    card.navigate(Qt::Key_Down);
+    checkSection(large, {66, 22, 12, 21}, 3, 3, edition);
+    CHECK(w.reader->where() == original && !card.isVisible());
+  }
 
   // Follow a reference from the paper and come back
   emit w.paper->citation({40, 6, 9, 13});
@@ -117,6 +200,7 @@ int main(int argc, char **argv) {
   const GoldWord gold = study.gold();
   mouse(view->viewport(), spot);
   CHECK(study.gold().at == gold.at && study.gold().ref == gold.ref);   // clicking the gold word leaves it alone
+  w.statusBar()->clearMessage();
   shot("reader-dark");
   key(view, Qt::Key_K);
   CHECK(!study.gold().ok());
@@ -289,10 +373,13 @@ int main(int argc, char **argv) {
     study.setGold(first);
     w.reader->open({1, 5, 1});
     w.reader->markRead();
+    auto *meter = w.reader->findChild<QProgressBar *>();
+    CHECK(meter && meter->value() == study.read(1, 5).size() && meter->maximum() == bible.length(1, 5));
     CHECK(!study.gold().ok());
     key(view, Qt::Key_R, Qt::ControlModifier);            // redundant mark must not lose Undo
     undoRead();
     CHECK(study.gold().ref == first.ref && study.read(1, 5).isEmpty());
+    CHECK(meter && meter->value() == 0);
     w.reader->markRead();
     study.setGold(newer);
     undoRead();
@@ -597,6 +684,7 @@ int main(int argc, char **argv) {
   CHECK(w.reader->where().v == 14);
   key(view, Qt::Key_PageUp);
   CHECK(w.reader->heading() == "Mark 1:9–13");
+  w.statusBar()->clearMessage();
   shot("section");
   study.setSetting("unit", "chapter");
 
@@ -678,6 +766,7 @@ int main(int argc, char **argv) {
   w.setPage(0); shot("biggest-promises"); w.setPage(1);
   w.reader->setPoints(size0);
   w.applyTheme();
+  w.statusBar()->clearMessage();
 
   // Two translations
   w.reader->open({19, 23, 2});
@@ -712,9 +801,31 @@ int main(int argc, char **argv) {
     CHECK(pick);
     pick->trigger();
     CHECK(study.setting("theme") == c.id && pick->isChecked());
+    const Theme &t = Theme::now();
+    CHECK(t.ocean == c.id.startsWith("ocean-"));
+    // A matching list palette alone can miss stale viewport colors. Sample
+    // the empty gutter across rows, allowing for hover and the selected book.
+    const QImage rail = bookList->viewport()->grab().toImage();
+    int paperPixels = 0;
+    const QRgb paperColor = (t.ocean ? t.panel : t.base).rgb();
+    for (int y = 0; y < rail.height(); ++y)
+      paperPixels += rail.pixel(qRound(5 * rail.devicePixelRatio()), y) == paperColor;
+    CHECK(paperPixels > rail.height() / 2);
+    if (t.ocean) {
+      CHECK(t.dark == (c.id == "ocean-dark"));
+      CHECK(t.wash == QColor(t.dark ? "#1f3646" : "#e1ecf3"));
+      CHECK(bookList->palette().color(QPalette::Base) == t.panel);
+      CHECK(chapterList->palette().color(QPalette::Base) == t.base);
+      CHECK(contrast(t.text, t.base) >= 7 && contrast(t.text, t.wash) >= 7);
+      CHECK(contrast(t.accent, t.wash) >= 4.5 && contrast(t.dim, t.panel) >= 4.5);
+      CHECK(contrast(t.onSelection, t.selection) >= 4.5 && contrast(t.number, t.base) >= 4.5);
+      CHECK(contrast(t.onGold, t.gold) >= 7);
+      for (const auto &color : Study::colors) CHECK(contrast(t.text, t.highlightWash(color)) >= 7);
+      for (int i = 0; i < bible.groups.size(); ++i) CHECK(contrast(t.group(i), t.panel) >= 4.5);
+    }
     shot("theme-" + c.id);
   }
-  CHECK(Theme::choices().first().id == "lamplight");
+  CHECK(Theme::choices().first().id == "ocean-dark");
   study.setSetting("theme", "dark");            // left over from an earlier version
   w.applyTheme();
   CHECK(Theme::now().dark);

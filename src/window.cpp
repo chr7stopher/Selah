@@ -25,6 +25,7 @@
 #include <QToolButton>
 #include <QToolTip>
 #include <QVBoxLayout>
+#include "overlayhost.h"
 
 Window::Window(Bible &b, Study &s) : bible(b), study(s) {
   settle = new QTimer(this);
@@ -161,6 +162,11 @@ Window::Window(Bible &b, Study &s) : bible(b), study(s) {
   reader->restore();
   lastPage = study.setting("lastPage").toInt() == 2 ? 2 : 0;
   setPage(study.gold().ok() ? 1 : study.setting("page", "0").toInt());
+#ifdef Q_OS_WIN
+  // Register only Insert after the window and the reader are ready.
+  overlay = new OverlayHost(this, bible, reader);
+  overlayAction->setChecked(overlay->enable(true));
+#endif
 }
 
 void Window::applyTheme() {
@@ -189,6 +195,9 @@ void Window::applyTheme() {
   theming = false;
 }
 bool Window::nativeEvent(const QByteArray &type, void *message, qintptr *result) {
+#ifdef Q_OS_WIN
+  if (overlay && overlay->native(message, result)) return true;
+#endif
   return (bar && bar->native(message, result)) || QMainWindow::nativeEvent(type, message, result);
 }
 bool Window::eventFilter(QObject *o, QEvent *e) {
@@ -225,6 +234,9 @@ void Window::setPage(int p) {
 }
 
 void Window::updateStatus() {
+  const Theme &t = Theme::now();
+  for (int i = 0; i < tabs->count(); ++i)
+    tabs->setTabTextColor(i, i == tabs->currentIndex() ? t.accent : t.dim);
   const bool reading = pages->currentIndex() == 1;
   const GoldWord w = study.gold();
   resume->setEnabled(w.ok());
@@ -342,6 +354,15 @@ void Window::menus() {
 
   auto *look = menuRow->addMenu("&View");
   add(look, "Study pane", {QKeySequence("U")}, [this] { reader->toggleStudy(!reader->studyShown()); }, true);
+#ifdef Q_OS_WIN
+  overlayAction = look->addAction("Game overlay (Insert)");
+  overlayAction->setCheckable(true);
+  overlayAction->setStatusTip("Insert is enabled at startup. Uncheck to release it for this session.");
+  connect(overlayAction, &QAction::triggered, this, [this](bool on) {
+    if (!overlay->enable(on)) { overlayAction->setChecked(false); return; }
+    statusBar()->showMessage(on ? "Insert toggles the overlay. ← ↑ previous section, → ↓ next section." : "Game overlay off for this session", 8000);
+  });
+#endif
   look->addSeparator();
   add(look, "Bigger text", {QKeySequence::ZoomIn, QKeySequence("Ctrl+=")}, [this] { size(1); });
   add(look, "Smaller text", {QKeySequence::ZoomOut}, [this] { size(-1); });
@@ -432,5 +453,8 @@ void Window::closeEvent(QCloseEvent *e) {
   study.setSetting("geometry", normalSize.toBase64());
   study.setSetting("maximized", isMaximized() ? "1" : "0");
   if (const Ref r = reader->where(); r.ok()) study.setSetting("place", QString::number(r.key()));
+#ifdef Q_OS_WIN
+  if (overlay) overlay->enable(false);
+#endif
   QMainWindow::closeEvent(e);
 }

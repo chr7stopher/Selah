@@ -75,7 +75,7 @@ void VerseView::relayout() {
   const qreal width = viewport()->width();
   QFont number = Theme::ui(1.0, true);
   number.setPointSizeF(points * .68);
-  gutter = QFontMetricsF(number).horizontalAdvance(QString::number(qMax(10, range.last))) + em * 1.25;
+  gutter = QFontMetricsF(number).horizontalAdvance(QString::number(qMax(10, range.last))) + em * 1.5;
   gap = hasOther() ? em * 1.1 : 0;
   // Keep one column at a comfortable line length and center it.
   const qreal full = width - gutter - em * 1.5;
@@ -182,6 +182,7 @@ void VerseView::paintEvent(QPaintEvent *e) {
     const QRectF band(margin, y, viewport()->width() - margin * 2, r.height);
     const QRectF body(columnX(0) - em * .3, y + 1, colWidth * (hasOther() && !stacked ? 2 : 1) + (stacked ? 0 : gap) + em * .6, r.height - 2);
     if (r.n == cur) p.fillRect(band.toRect(), t.wash);
+    else if (t.ocean && pointer && hover == i) p.fillRect(band.toRect(), t.hover);
     if (!mark.highlight.isEmpty()) {
       p.fillRect(body.toRect(), t.highlightWash(mark.highlight));
       p.fillRect(QRectF(body.left(), body.top(), qMax(2.0, em * .12), body.height()).toRect(), t.highlight(mark.highlight));
@@ -240,7 +241,7 @@ void VerseView::paintEvent(QPaintEvent *e) {
         const int a = i == from.row ? from.at : 0, b = i == to.row ? to.at : l->text().size();
         if (b > a) add(a, b - a, palette().color(QPalette::Highlight), palette().color(QPalette::HighlightedText));
       }
-      p.setPen(stacked && c ? t.dim : t.text);
+      p.setPen(stacked && c && mark.highlight.isEmpty() ? t.dim : t.text);
       l->draw(&p, layoutPos(r, c) - QPointF(0, top), formats);
     }
     if (hover == i && pointer) {   // the pen beside a verse
@@ -257,6 +258,9 @@ void VerseView::paintEvent(QPaintEvent *e) {
       p.restore();
     }
   }
+  // Keep the divider visible across the selected and highlighted rows.
+  if (hasOther() && !stacked)
+    p.fillRect(QRectF(columnX(1) - gap / 2, 0, 1, viewport()->height()).toRect(), t.line);
 }
 
 void VerseView::resizeEvent(QResizeEvent *e) {

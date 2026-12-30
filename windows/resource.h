@@ -1,0 +1,2 @@
+#define IDI_SELAH 101
+#define IDS_SELAH_NAME 102

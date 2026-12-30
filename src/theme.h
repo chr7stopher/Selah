@@ -8,10 +8,10 @@ class QWidget;
 
 // Shared colors for the reader, menus and dialogs.
 struct Theme {
-  bool dark = true;
-  QColor window, base, text, dim, faint, line, accent, wash, gold, goldText, onGold;
+  bool dark = true, ocean = false;
+  QColor window, panel, base, text, dim, faint, line, accent, wash, hover, gold, goldText, onGold;
   QColor heading, subheading, link, number, quote, selection, onSelection, quiet;
-  // Book groups share a lightness value.
+  // Book groups follow the order in the Bible database.
   QColor group(int index) const;
   QColor highlight(const QString &name) const;       // solid swatch
   QColor highlightWash(const QString &name) const;   // behind a verse

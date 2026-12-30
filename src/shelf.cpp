@@ -7,6 +7,8 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPainter>
+#include <QStyle>
+#include <QStyleOptionProgressBar>
 #include <QStyledItemDelegate>
 #include <QTreeWidget>
 
@@ -36,9 +38,19 @@ public:
       p->setPen(ink);
       p->drawText(o.rect.adjusted(16, 0, -4, 0), Qt::AlignVCenter | Qt::AlignLeft, i.data().toString());
     } else if (i.column() == 1) {
-      const QRect bar(o.rect.left() + 4, o.rect.center().y() - 1, o.rect.width() - 12, 3);
-      p->fillRect(bar, on ? o.palette.color(QPalette::Highlight).lighter(130) : t.line);
-      if (read) p->fillRect(QRect(bar.topLeft(), QSize(qMax(2, bar.width() * read / all), bar.height())), read == all ? t.gold : t.group(first.data(Qt::UserRole + 3).toInt()));
+      if (o.rect.width() < 24) return;
+      QStyleOptionProgressBar bar;
+      bar.state = QStyle::State_Enabled | QStyle::State_Horizontal;
+      bar.direction = o.direction;
+      bar.palette = o.palette;
+      bar.palette.setColor(QPalette::Base, t.panel);
+      bar.palette.setColor(QPalette::Highlight, read == all ? t.goldText : t.group(first.data(Qt::UserRole + 3).toInt()));
+      bar.rect = QRect(o.rect.left() + 4, o.rect.center().y() - 4, o.rect.width() - 12, 9);
+      bar.minimum = 0;
+      bar.maximum = all;
+      bar.progress = read;
+      bar.textVisible = false;
+      o.widget->style()->drawControl(QStyle::CE_ProgressBar, &bar, p, o.widget);
     } else {
       p->setPen(on ? ink : read == all ? t.goldText : read ? t.text : t.dim);
       p->drawText(o.rect.adjusted(0, 0, -10, 0), Qt::AlignVCenter | Qt::AlignRight, QString("%1 / %2").arg(read).arg(all));

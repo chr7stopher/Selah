@@ -46,12 +46,14 @@ target_include_directories(core PUBLIC src)
 target_link_libraries(core PUBLIC Qt6::Core sqlite3)
 
 add_library(ui STATIC src/theme.cpp src/verseview.cpp src/lists.cpp src/reader.cpp
-  src/paper.cpp src/shelf.cpp src/dialogs.cpp src/titlebar.cpp src/welcome.cpp src/window.cpp)
+  src/paper.cpp src/shelf.cpp src/dialogs.cpp src/titlebar.cpp src/welcome.cpp src/window.cpp
+  src/verseoverlay.cpp)
 target_link_libraries(ui PUBLIC core phantom Qt6::Widgets)
 target_compile_definitions(ui PUBLIC SELAH_VERSION="${PROJECT_VERSION}")
 target_compile_options(ui PRIVATE -Wall -Wextra)
 if(WIN32)
-  target_link_libraries(ui PRIVATE Qt6::GuiPrivate dwmapi)
+  target_sources(ui PRIVATE src/overlayhost.cpp)
+  target_link_libraries(ui PRIVATE Qt6::GuiPrivate dwmapi user32)
   target_compile_definitions(ui PRIVATE _WIN32_WINNT=0x0A00 NTDDI_VERSION=0x0A000006)
 endif()
 
@@ -59,6 +61,8 @@ add_executable(Selah WIN32 src/main.cpp)
 target_link_libraries(Selah PRIVATE ui)
 if(WIN32)
   target_sources(Selah PRIVATE windows/selah.rc)
+  target_link_libraries(Selah PRIVATE shell32 uuid)
+  set_property(SOURCE windows/selah.rc APPEND PROPERTY OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/windows/Selah.ico")
   # The official Qt entry point uses stack protection. Some MinGW
   # cross-compilers supply that runtime as a separate archive.
   if(MINGW)

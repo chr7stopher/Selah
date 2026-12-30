@@ -13,9 +13,13 @@ enum Role { Number = Qt::UserRole, Heading, Count, Done, Started };
 bool lit(const QStyleOptionViewItem &o) { return o.state & QStyle::State_Selected && o.widget && o.widget->hasFocus(); }
 QColor rowText(const QStyleOptionViewItem &o, const QColor &normal) { return lit(o) ? Theme::now().onSelection : normal; }
 void rowBackground(QPainter *p, const QStyleOptionViewItem &o) {
-  if (!(o.state & QStyle::State_Selected)) return;
-  p->fillRect(o.rect, lit(o) ? Theme::now().selection : Theme::now().quiet);
-  p->fillRect(QRect(o.rect.topLeft(), QSize(3, o.rect.height())), Theme::now().accent);
+  const Theme &t = Theme::now();
+  if (!(o.state & QStyle::State_Selected)) {
+    if (t.ocean && (o.state & QStyle::State_MouseOver)) p->fillRect(o.rect, t.wash);
+    return;
+  }
+  p->fillRect(o.rect, lit(o) ? t.selection : t.quiet);
+  p->fillRect(QRect(o.rect.topLeft(), QSize(3, o.rect.height())), lit(o) ? t.onSelection : t.accent);
 }
 
 class BookModel : public QAbstractListModel {
@@ -92,8 +96,10 @@ public:
     rowBackground(p, o);
     const bool done = i.data(Done).toBool(), started = i.data(Started).toBool(), chapters = !i.data(Count).isValid();
     const QRect r = o.rect.adjusted(chapters ? 4 : 12, 0, chapters ? -18 : -8, 0);
-    p->setFont(Theme::ui());
-    p->setPen(rowText(o, t.text));
+    const bool current = t.ocean && (o.state & QStyle::State_Selected);
+    const bool finished = t.ocean && chapters && done;
+    p->setFont(Theme::ui(1, current || finished));
+    p->setPen(rowText(o, current ? t.accent : finished ? t.goldText : t.text));
     if (chapters) {
       p->drawText(r, Qt::AlignRight | Qt::AlignVCenter, i.data().toString());
       const QRectF s(o.rect.right() - 13, o.rect.center().y() - 3, 8, 6);
@@ -112,12 +118,14 @@ public:
     p->drawText(r.adjusted(0, 0, -26, 0), Qt::AlignLeft | Qt::AlignVCenter, i.data().toString());
     if (done) check(p, QRectF(r.right() - 9, o.rect.center().y() - 3, 8, 6), rowText(o, t.goldText));
     else {
-      p->setPen(rowText(o, started ? t.goldText : t.faint));
+      p->setFont(Theme::ui(t.ocean ? .9 : 1));
+      p->setPen(rowText(o, current ? t.accent : started ? t.goldText : t.faint));
       p->drawText(r, Qt::AlignRight | Qt::AlignVCenter, count);
     }
   }
 };
 void compact(QListView *v) {
+  v->setMouseTracking(true);
   v->setItemDelegate(new RowDelegate(v));
   v->setFrameShape(QFrame::NoFrame);
   v->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
