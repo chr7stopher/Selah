@@ -37,6 +37,18 @@ jobs:
           cmake -S . -B build-linux -G Ninja -DCMAKE_PREFIX_PATH="$QT/gcc_64"
           cmake --build build-linux --parallel 3 --target Selah selah-tests selah-ui-tests
           ctest --test-dir build-linux --output-on-failure
+      - name: Save reader previews from the temporary UI test profile
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Selah-reader-previews
+          retention-days: 7
+          path: |
+            build-linux/pictures/theme-ocean-*.png
+            build-linux/pictures/reader-dark.png
+            build-linux/pictures/compare-dark.png
+            build-linux/pictures/bookshelf-dark.png
+            build-linux/pictures/overlay.png
       - name: Package Selah for Windows
         run: |
           export LD_LIBRARY_PATH="$QT/gcc_64/lib"
