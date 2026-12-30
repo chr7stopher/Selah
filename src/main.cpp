@@ -8,6 +8,8 @@
 #include <QMessageBox>
 #include <QStandardPaths>
 #ifdef Q_OS_WIN
+#include <QImage>
+#include <QPixmap>
 #include <windows.h>
 #endif
 
@@ -32,7 +34,18 @@ int main(int argc, char **argv) {
   }
 #endif
   QIcon icon;
-  for (int s : {16, 20, 24, 32, 48, 64, 256}) icon.addPixmap(Theme::mark(s, 1));
+#ifdef Q_OS_WIN
+  // Reuse the Explorer icon from selah.rc without shipping a Qt ICO plugin.
+  for (int s : {16, 20, 24, 32, 40, 48, 64, 96, 128, 256}) {
+    auto handle = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1),
+                                                IMAGE_ICON, s, s, LR_DEFAULTCOLOR));
+    if (!handle) continue;
+    icon.addPixmap(QPixmap::fromImage(QImage::fromHICON(handle)));
+    DestroyIcon(handle);
+  }
+#endif
+  if (icon.isNull())
+    for (int s : {16, 20, 24, 32, 48, 64, 256}) icon.addPixmap(Theme::mark(s, 1));
   app.setWindowIcon(icon);
 
   const QString folder = qEnvironmentVariable("SELAH_DATA", QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));

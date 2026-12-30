@@ -61,6 +61,7 @@ add_executable(Selah WIN32 src/main.cpp)
 target_link_libraries(Selah PRIVATE ui)
 if(WIN32)
   target_sources(Selah PRIVATE windows/selah.rc)
+  set_property(SOURCE windows/selah.rc APPEND PROPERTY OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/windows/Selah.ico")
   # The official Qt entry point uses stack protection. Some MinGW
   # cross-compilers supply that runtime as a separate archive.
   if(MINGW)

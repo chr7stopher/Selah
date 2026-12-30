@@ -222,6 +222,10 @@ QFont Theme::ui(double scale, bool bold) {
 }
 
 QPixmap Theme::mark(int size, qreal ratio) {
+#ifdef Q_OS_WIN
+  const QIcon icon = QApplication::windowIcon();
+  if (!icon.isNull()) return icon.pixmap(QSize(size, size), ratio);
+#endif
   QPixmap pm(QSize(size, size) * ratio);
   pm.setDevicePixelRatio(ratio);
   pm.fill(Qt::transparent);
