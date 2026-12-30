@@ -23,6 +23,32 @@ If you have **Selah-main.zip**, you downloaded the source code. [Get the Windows
 
 </details>
 
+## Preview the next version
+
+The screenshots below show the [upcoming update](https://github.com/chr7stopher/Selah/pull/1). The current v2.0 download has the original four themes and does not include the game overlay.
+
+Open **Theme** and choose **Ocean dark** or **Ocean light**. Both use the colors of the [Read Gospel Bible reader](https://readgospel.com/bible/). Verse numbers appear in gold, selected text in blue and your saved word keeps its gold marker. New readers start in Ocean dark. If you already chose a theme, Selah keeps it.
+
+![John 3 in Ocean dark, with highlighted verses, a gold word and notes](docs/reader.png)
+
+### Game overlay
+
+Open a passage in Selah and press **Insert**. The card shows the entire section containing your verse. For example, Genesis 14:17–24 appears together as **Section 3/3**. A gold line marks the current section of the chapter.
+
+| Key | In the overlay |
+| --- | --- |
+| **Insert** | Show or hide the card. The shortcut is ready when Selah starts. |
+| **←** or **↑** | Previous section |
+| **→** or **↓** | Next section |
+
+Keep going across chapters and books in either direction. Hide the card to return the arrow keys to the game. Reopen it to resume your section in the same session. Choosing another verse or translation in Selah changes the starting point.
+
+![The entire third section of Genesis 14 in Selah’s overlay](docs/overlay.png)
+
+Use the overlay with windowed or borderless games that allow it. Mouse clicks pass through the card. Uncheck **View → Game overlay** to release Insert for the rest of the session. [Overlay guide and compatibility](https://github.com/chr7stopher/Selah/blob/feature/ocean-reader-overlay/docs/overlay.md)
+
+[See Ocean light, Compare, Bookshelf and more](docs/guide.md) · [Read Gospel](https://readgospel.com/#selah)
+
 ## Read your first passage
 
 Click **Start reading**. On the **What Jesus promises** page, click **John 3:16** in the first answer. The verse opens in **Bible reader**. Choose **Read the whole chapter** to see what Jesus said to Nicodemus.
