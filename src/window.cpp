@@ -225,6 +225,9 @@ void Window::setPage(int p) {
 }
 
 void Window::updateStatus() {
+  const Theme &t = Theme::now();
+  for (int i = 0; i < tabs->count(); ++i)
+    tabs->setTabTextColor(i, i == tabs->currentIndex() ? t.accent : t.dim);
   const bool reading = pages->currentIndex() == 1;
   const GoldWord w = study.gold();
   resume->setEnabled(w.ok());

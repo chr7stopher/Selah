@@ -11,6 +11,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPlainTextEdit>
+#include <QProgressBar>
 #include <QButtonGroup>
 #include <QPushButton>
 #include <QRadioButton>
@@ -45,7 +46,6 @@ Reader::Reader(Bible &bi, Study &st, QWidget *parent) : QWidget(parent), bible(b
   auto *outer = new QHBoxLayout(this);
   outer->setContentsMargins(0, 0, 0, 0);
   split = new QSplitter(this);
-  split->setHandleWidth(1);
   split->setChildrenCollapsible(false);
   outer->addWidget(split);
 
@@ -138,7 +138,12 @@ Reader::Reader(Bible &bi, Study &st, QWidget *parent) : QWidget(parent), bible(b
   sectionBtn->setAccessibleName("One section");
   for (auto *x : {wholeBtn, sectionBtn}) { strip->addWidget(x); strip->addSpacing(4); }
   strip->addStretch(1);
+  chapterMeter = new QProgressBar;
+  chapterMeter->setAccessibleName("Chapter progress");
+  chapterMeter->setTextVisible(false);
+  strip->addWidget(chapterMeter);
   progress = new QLabel;
+  progress->setObjectName("dim");
   strip->addWidget(progress);
   strip->addSpacing(6);
   undoBtn = new QPushButton("Undo");
@@ -149,7 +154,6 @@ Reader::Reader(Bible &bi, Study &st, QWidget *parent) : QWidget(parent), bible(b
   strip->addWidget(nextBtn);
   center->setMinimumWidth(340);
   middle = new QSplitter(Qt::Vertical);
-  middle->setHandleWidth(1);
   middle->setChildrenCollapsible(false);
   middle->addWidget(center);
   split->addWidget(middle);
@@ -250,19 +254,35 @@ Reader::Reader(Bible &bi, Study &st, QWidget *parent) : QWidget(parent), bible(b
 }
 
 void Reader::retheme() {
+  const Theme &t = Theme::now();
+  QPalette panel = QApplication::palette();
+  panel.setColor(QPalette::Window, t.panel);
+  setAutoFillBackground(true);
+  setPalette(panel);
+  QPalette rail = panel;
+  rail.setColor(QPalette::Base, t.ocean ? t.panel : t.base);
+  books->setPalette(rail);
+  QPalette picker = panel;
+  if (t.ocean) {
+    picker.setColor(QPalette::ButtonText, t.accent);
+    picker.setColor(QPalette::Text, t.accent);
+  }
+  for (auto *box : {editionBox, otherBox}) box->setPalette(picker);
   for (auto *x : findChildren<QAbstractButton *>())
     if (!x->objectName().isEmpty() && QStringList{"back", "forward", "study"}.contains(x->objectName())) x->setIcon(Theme::icon(x->objectName()));
   title->setFont(Theme::ui(1.18, true));
-  QPalette p = QApplication::palette();
-  p.setColor(QPalette::WindowText, Theme::now().heading);
+  QPalette p = panel;
+  p.setColor(QPalette::WindowText, t.heading);
   title->setPalette(p);
   Theme::primary(readBtn);
   Theme::primary(nextBtn);
   const QFontMetrics fm(Theme::ui());
+  chapterMeter->setFixedSize(fm.height() * 4, qMax(9, fm.height() / 2));
   books->setMinimumWidth(fm.horizontalAdvance("Song of Solomon") + 62);
   chapters->setMinimumWidth(fm.horizontalAdvance("150") + 40);
   chapters->setMaximumWidth(chapters->minimumWidth() + 24);
   view->setPoints(points());
+  updateStrip();
   dressStudy();
 }
 
@@ -365,6 +385,11 @@ void Reader::updateStrip() {
   for (auto *x : {wholeBtn, sectionBtn}) { x->setAutoExclusive(false); x->setChecked(!cited && section == (x == sectionBtn)); x->setAutoExclusive(true); }
   const int total = bible.length(b, c);
   const auto read = study.read(b, c);
+  chapterMeter->setRange(0, total);
+  chapterMeter->setValue(read.size());
+  QPalette meter = palette();
+  meter.setColor(QPalette::Highlight, read.size() == total ? Theme::now().goldText : Theme::now().accent);
+  chapterMeter->setPalette(meter);
   progress->setText(QString(width() < 720 ? "%1 / %2" : "%1 of %2 verses read").arg(read.size()).arg(total));
   bool all = true;
   for (int v = shown.first; v <= qMin(shown.last, total); v++) all &= read.contains(v);
@@ -384,6 +409,7 @@ void Reader::updateStrip() {
   if (!undo.verses.isEmpty()) need += undoBtn->sizeHint().width() + 4;
   if (need + progress->sizeHint().width() > view->width()) progress->setText(QString("%1 / %2").arg(read.size()).arg(total));
   progress->setVisible(need + progress->sizeHint().width() <= view->width());
+  chapterMeter->setVisible(need + progress->sizeHint().width() + chapterMeter->width() + 4 <= view->width());
   if (need > view->width()) { wholeBtn->setText("Chapter"); sectionBtn->setText("Section"); }
 }
 void Reader::markRead() {

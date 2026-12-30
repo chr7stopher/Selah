@@ -164,6 +164,8 @@ void VerseView::paintEvent(QPaintEvent *e) {
   const qreal em = QFontMetricsF(font).height(), pad = em * .26, lead = em * 1.26;
   QFont number = Theme::ui(1.0, true);
   number.setPointSizeF(points * .68);
+  if (hasOther() && !stacked)
+    p.fillRect(QRectF(columnX(1) - gap / 2, 0, 1, viewport()->height()).toRect(), t.line);
   if (header > 0 && top < header + em) {        // name the two columns
     p.setFont(Theme::ui(.95, true));
     p.setPen(t.subheading);
@@ -182,6 +184,7 @@ void VerseView::paintEvent(QPaintEvent *e) {
     const QRectF band(margin, y, viewport()->width() - margin * 2, r.height);
     const QRectF body(columnX(0) - em * .3, y + 1, colWidth * (hasOther() && !stacked ? 2 : 1) + (stacked ? 0 : gap) + em * .6, r.height - 2);
     if (r.n == cur) p.fillRect(band.toRect(), t.wash);
+    else if (t.ocean && pointer && hover == i) p.fillRect(band.toRect(), t.hover);
     if (!mark.highlight.isEmpty()) {
       p.fillRect(body.toRect(), t.highlightWash(mark.highlight));
       p.fillRect(QRectF(body.left(), body.top(), qMax(2.0, em * .12), body.height()).toRect(), t.highlight(mark.highlight));
@@ -240,7 +243,7 @@ void VerseView::paintEvent(QPaintEvent *e) {
         const int a = i == from.row ? from.at : 0, b = i == to.row ? to.at : l->text().size();
         if (b > a) add(a, b - a, palette().color(QPalette::Highlight), palette().color(QPalette::HighlightedText));
       }
-      p.setPen(stacked && c ? t.dim : t.text);
+      p.setPen(stacked && c && mark.highlight.isEmpty() ? t.dim : t.text);
       l->draw(&p, layoutPos(r, c) - QPointF(0, top), formats);
     }
     if (hover == i && pointer) {   // the pen beside a verse

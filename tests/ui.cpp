@@ -9,8 +9,17 @@
 #include "sqlite3.h"
 #include <QtTest>
 #include <QtWidgets>
+#include <cmath>
 
 static int failures = 0;
+static double contrast(const QColor &ink, const QColor &paper) {
+  const auto luminance = [](const QColor &c) {
+    const auto linear = [](double x) { return x <= .04045 ? x / 12.92 : std::pow((x + .055) / 1.055, 2.4); };
+    return .2126 * linear(c.redF()) + .7152 * linear(c.greenF()) + .0722 * linear(c.blueF());
+  };
+  const double a = luminance(ink), b = luminance(paper);
+  return (qMax(a, b) + .05) / (qMin(a, b) + .05);
+}
 #define CHECK(x) do { if (!(x)) { failures++; qWarning("FAILED line %d: %s", __LINE__, #x); } } while (0)
 static void wait(int ms = 60) { QElapsedTimer t; t.start(); while (t.elapsed() < ms) { QApplication::processEvents(QEventLoop::AllEvents, 10); } }
 static void key(QWidget *w, int k, Qt::KeyboardModifiers m = {}, const QString &text = {}) {
@@ -56,6 +65,7 @@ int main(int argc, char **argv) {
   const auto shot = [&](const QString &name, QWidget *x = nullptr) { wait(120); (x ? x : &w)->grab().save(out + "/" + name + ".png"); };
   w.show();
   wait(200);
+  CHECK(Theme::now().ocean && Theme::now().dark);
   CHECK(w.windowTitle() == "What Jesus promises · Selah");
   shot("promises-dark");
 
@@ -289,10 +299,13 @@ int main(int argc, char **argv) {
     study.setGold(first);
     w.reader->open({1, 5, 1});
     w.reader->markRead();
+    auto *meter = w.reader->findChild<QProgressBar *>();
+    CHECK(meter && meter->value() == study.read(1, 5).size() && meter->maximum() == bible.length(1, 5));
     CHECK(!study.gold().ok());
     key(view, Qt::Key_R, Qt::ControlModifier);            // redundant mark must not lose Undo
     undoRead();
     CHECK(study.gold().ref == first.ref && study.read(1, 5).isEmpty());
+    CHECK(meter && meter->value() == 0);
     w.reader->markRead();
     study.setGold(newer);
     undoRead();
@@ -712,9 +725,23 @@ int main(int argc, char **argv) {
     CHECK(pick);
     pick->trigger();
     CHECK(study.setting("theme") == c.id && pick->isChecked());
+    const Theme &t = Theme::now();
+    CHECK(t.ocean == c.id.startsWith("ocean-"));
+    if (t.ocean) {
+      CHECK(t.dark == (c.id == "ocean-dark"));
+      CHECK(t.wash == QColor(t.dark ? "#1f3646" : "#e1ecf3"));
+      CHECK(bookList->palette().color(QPalette::Base) == t.panel);
+      CHECK(chapterList->palette().color(QPalette::Base) == t.base);
+      CHECK(contrast(t.text, t.base) >= 7 && contrast(t.text, t.wash) >= 7);
+      CHECK(contrast(t.accent, t.wash) >= 4.5 && contrast(t.dim, t.panel) >= 4.5);
+      CHECK(contrast(t.onSelection, t.selection) >= 4.5 && contrast(t.number, t.base) >= 4.5);
+      CHECK(contrast(t.onGold, t.gold) >= 7);
+      for (const auto &color : Study::colors) CHECK(contrast(t.text, t.highlightWash(color)) >= 7);
+      for (int i = 0; i < bible.groups.size(); ++i) CHECK(contrast(t.group(i), t.panel) >= 4.5);
+    }
     shot("theme-" + c.id);
   }
-  CHECK(Theme::choices().first().id == "lamplight");
+  CHECK(Theme::choices().first().id == "ocean-dark");
   study.setSetting("theme", "dark");            // left over from an earlier version
   w.applyTheme();
   CHECK(Theme::now().dark);

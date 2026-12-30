@@ -20,6 +20,7 @@ namespace {
 struct Look { QColor back, band, edge, text, soft, head, key, keyEdge, button; };
 Look look() {
   const Theme &t = Theme::now();
+  if (t.ocean) return {t.base, t.panel, t.line, t.text, t.dim, t.heading, t.panel, t.line, t.selection};
   Look l;
   if (t.dark) {
     l.back = lerpQColor(lerpQColor(t.window, t.text, .035), t.selection, .07);
@@ -268,7 +269,10 @@ Welcome::Welcome(Study &study, QWidget *parent) : QDialog(parent, Qt::Dialog | Q
   Theme::spread(this);
   for (QWidget *x : std::initializer_list<QWidget *>{middle, scroll, scroll->viewport(), foot}) x->setPalette(own);
   QPalette p = start->palette();
-  for (auto g : {QPalette::Active, QPalette::Inactive}) { p.setColor(g, QPalette::Button, l.button); p.setColor(g, QPalette::ButtonText, QColor("#f7f4ec")); }
+  for (auto g : {QPalette::Active, QPalette::Inactive}) {
+    p.setColor(g, QPalette::Button, l.button);
+    p.setColor(g, QPalette::ButtonText, Theme::now().ocean ? Theme::now().onSelection : QColor("#f7f4ec"));
+  }
   start->setPalette(p);
   p = never->palette();
   p.setColor(QPalette::Base, l.key);

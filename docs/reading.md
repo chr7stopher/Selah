@@ -22,7 +22,7 @@ Select **Bible reader**. In the search box above the text, type **Psalm 23** and
 - **Whole chapter** is the default. **One section** divides the chapter into shorter readings. Selah remembers your choice.
 - **Mark as read** counts the verses you have open. **Undo** reverses that change. Reading chapters in a different order is fine.
 - **Bookshelf** groups the 66 books by testament and type. Select a book to pick up at its first unread verse.
-- Choose **Theme** to switch between Lamplight, Olive grove, Vineyard and Parchment. Use the **−** and **+** buttons to adjust your text size.
+- Choose **Theme → Ocean dark** or **Ocean light** for the colors of the [Read Gospel Bible reader](https://readgospel.com/bible/). New profiles start in Ocean dark. Selah keeps your saved theme, including Lamplight, Olive grove, Vineyard and Parchment. Use **−** and **+** to adjust the text size.
 
 The book groups follow Lifeway’s Bible Bookshelf and Cru’s study guide. Section boundaries use OpenBible.info’s pericope data. [Sources and credits](../SOURCES.txt)
 
