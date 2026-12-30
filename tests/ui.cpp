@@ -4,6 +4,7 @@
 #include "reader.h"
 #include "shelf.h"
 #include "theme.h"
+#include "verseoverlay.h"
 #include "window.h"
 #include "welcome.h"
 #include "sqlite3.h"
@@ -68,6 +69,49 @@ int main(int argc, char **argv) {
   CHECK(Theme::now().ocean && Theme::now().dark);
   CHECK(w.windowTitle() == "What Jesus promises · Selah");
   shot("promises-dark");
+
+  // The overlay has its own position and never needs focus or game input.
+  {
+    VerseOverlay card(bible);
+    const Ref original = w.reader->where();
+    const int edition = bible.editionIndex("AKJV");
+    const QRect large(100, 50, 1280, 720), small(-350, 70, 320, 240);
+    CHECK(card.windowFlags().testFlag(Qt::WindowTransparentForInput));
+    CHECK(card.windowFlags().testFlag(Qt::WindowDoesNotAcceptFocus));
+    CHECK(card.windowFlags().testFlag(Qt::WindowStaysOnTopHint));
+    CHECK(card.testAttribute(Qt::WA_ShowWithoutActivating));
+    card.start({43, 14, 6}, edition, 13);
+    card.place(large);
+    CHECK(large.contains(card.geometry()));
+    CHECK(card.accessibleDescription() == bible.verse(edition, {43, 14, 6}));
+    CHECK(!card.grab().isNull());
+    card.grab().save(out + "/overlay.png");
+    card.start({17, 8, 9}, edition, 28); // Esther's long verse needs several pages
+    card.place(small);
+    CHECK(small.contains(card.geometry()) && card.pageCount() > 1);
+    const int pages = card.pageCount();
+    for (int i = 1; i <= pages; ++i) {
+      card.step(1);
+      card.place(small);
+      CHECK(small.contains(card.geometry()));
+      CHECK(card.current().v == (i == pages ? 10 : 9));
+    }
+    card.step(-1);
+    CHECK(card.current().v == 9 && card.pageIndex() == pages - 1);
+    card.place(large);
+    CHECK(large.contains(card.geometry()) && card.pageIndex() < card.pageCount());
+    card.start({43, 1, 1}, edition, 13);
+    card.place(large);
+    card.step(-1);
+    CHECK(card.current().b == 42 && card.current().c == 24);
+    card.step(1);
+    CHECK(card.current() == (Ref{43, 1, 1}));
+    card.start({1, 1, 1}, edition, 13);
+    card.place(large);
+    card.step(-1);
+    CHECK(card.current() == (Ref{1, 1, 1}));
+    CHECK(w.reader->where() == original && !card.isVisible());
+  }
 
   // Follow a reference from the paper and come back
   emit w.paper->citation({40, 6, 9, 13});

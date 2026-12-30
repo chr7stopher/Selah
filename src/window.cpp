@@ -25,6 +25,7 @@
 #include <QToolButton>
 #include <QToolTip>
 #include <QVBoxLayout>
+#include "overlayhost.h"
 
 Window::Window(Bible &b, Study &s) : bible(b), study(s) {
   settle = new QTimer(this);
@@ -189,6 +190,9 @@ void Window::applyTheme() {
   theming = false;
 }
 bool Window::nativeEvent(const QByteArray &type, void *message, qintptr *result) {
+#ifdef Q_OS_WIN
+  if (overlay && overlay->native(message, result)) return true;
+#endif
   return (bar && bar->native(message, result)) || QMainWindow::nativeEvent(type, message, result);
 }
 bool Window::eventFilter(QObject *o, QEvent *e) {
@@ -345,6 +349,16 @@ void Window::menus() {
 
   auto *look = menuRow->addMenu("&View");
   add(look, "Study pane", {QKeySequence("U")}, [this] { reader->toggleStudy(!reader->studyShown()); }, true);
+#ifdef Q_OS_WIN
+  auto *game = look->addAction("Game overlay (Ctrl+Shift+F8)");
+  game->setCheckable(true);
+  game->setStatusTip("Enable for this session. Switch to a windowed or borderless game and press Ctrl+Shift+F8.");
+  connect(game, &QAction::triggered, this, [this, game](bool on) {
+    if (!overlay) overlay = new OverlayHost(this, bible, reader);
+    if (!overlay->enable(on)) { game->setChecked(false); return; }
+    statusBar()->showMessage(on ? "Switch to your game. Ctrl+Shift+F8 shows or hides the verse." : "Game overlay off", 8000);
+  });
+#endif
   look->addSeparator();
   add(look, "Bigger text", {QKeySequence::ZoomIn, QKeySequence("Ctrl+=")}, [this] { size(1); });
   add(look, "Smaller text", {QKeySequence::ZoomOut}, [this] { size(-1); });
@@ -435,5 +449,8 @@ void Window::closeEvent(QCloseEvent *e) {
   study.setSetting("geometry", normalSize.toBase64());
   study.setSetting("maximized", isMaximized() ? "1" : "0");
   if (const Ref r = reader->where(); r.ok()) study.setSetting("place", QString::number(r.key()));
+#ifdef Q_OS_WIN
+  if (overlay) overlay->enable(false);
+#endif
   QMainWindow::closeEvent(e);
 }

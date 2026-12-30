@@ -315,6 +315,11 @@ void showShortcuts(QWidget *parent) {
   for (const auto &r : rows)
     h += *r[0] ? QString("<tr><td><b>%1</b></td><td>%2</td></tr>").arg(QString::fromUtf8(r[0]).replace(' ', "&nbsp;"), r[1])
                : QString("<tr><td colspan='2' style='padding-top:12px;color:%1'>%2</td></tr>").arg(Theme::now().heading.name(), r[1]);
+#ifdef Q_OS_WIN
+  h += "<tr><td colspan='2' style='padding-top:12px;color:" + Theme::now().heading.name() + "'>Game overlay</td></tr>"
+       "<tr><td><b>Ctrl+Shift+F8</b></td><td>Enable Game overlay in View first. Show or hide the current verse over a windowed or borderless game.</td></tr>"
+       "<tr><td><b>Ctrl+Shift+F7 / F9</b></td><td>Previous or next page or verse. Switching away hides the overlay.</td></tr>";
+#endif
   page->setHtml(h + "</table>");
   v->addWidget(page);
   d.exec();

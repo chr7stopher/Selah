@@ -46,12 +46,14 @@ target_include_directories(core PUBLIC src)
 target_link_libraries(core PUBLIC Qt6::Core sqlite3)
 
 add_library(ui STATIC src/theme.cpp src/verseview.cpp src/lists.cpp src/reader.cpp
-  src/paper.cpp src/shelf.cpp src/dialogs.cpp src/titlebar.cpp src/welcome.cpp src/window.cpp)
+  src/paper.cpp src/shelf.cpp src/dialogs.cpp src/titlebar.cpp src/welcome.cpp src/window.cpp
+  src/verseoverlay.cpp)
 target_link_libraries(ui PUBLIC core phantom Qt6::Widgets)
 target_compile_definitions(ui PUBLIC SELAH_VERSION="${PROJECT_VERSION}")
 target_compile_options(ui PRIVATE -Wall -Wextra)
 if(WIN32)
-  target_link_libraries(ui PRIVATE Qt6::GuiPrivate dwmapi)
+  target_sources(ui PRIVATE src/overlayhost.cpp)
+  target_link_libraries(ui PRIVATE Qt6::GuiPrivate dwmapi user32)
   target_compile_definitions(ui PRIVATE _WIN32_WINNT=0x0A00 NTDDI_VERSION=0x0A000006)
 endif()
 

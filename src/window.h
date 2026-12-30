@@ -2,6 +2,7 @@
 #include "study.h"
 #include <QMainWindow>
 class Paper;
+class OverlayHost;
 class QFrame;
 class QLabel;
 class QLineEdit;
@@ -46,6 +47,9 @@ private:
   Bible &bible;
   Study &study;
   TitleBar *bar = nullptr;           // null with the system title bar
+#ifdef Q_OS_WIN
+  OverlayHost *overlay = nullptr;
+#endif
   QTabBar *tabs;
   QStackedWidget *pages;
   QLineEdit *box;

@@ -1,5 +1,6 @@
 #Requires -Version 7.0
 $ErrorActionPreference = 'Stop'
+& "$PSScriptRoot/../tests/overlay-lab/scene.ps1" -SelfTest
 $zip = Resolve-Path 'dist/Selah-v2.0-Windows-x64.zip'
 $expected = ((Get-Content "$zip.sha256" -Raw) -split '\s+')[0]
 if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw 'Invalid ZIP digest' }

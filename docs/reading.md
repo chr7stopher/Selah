@@ -26,6 +26,14 @@ Select **Bible reader**. In the search box above the text, type **Psalm 23** and
 
 The book groups follow Lifeway’s Bible Bookshelf and Cru’s study guide. Section boundaries use OpenBible.info’s pericope data. [Sources and credits](../SOURCES.txt)
 
+## Read over a game on Windows
+
+In a build with **View → Game overlay**, open a verse and check that menu item. Switch to a windowed or borderless game that allows overlays. Hold **Ctrl+Shift** and press **F8** to show or hide the verse. With the same modifiers, **F7** goes back and **F9** goes forward. Long verses span several pages.
+
+Switching away closes the card. Opening it again starts from the main reader. The card ignores clicks and leaves your notes, progress and saved word alone. Uncheck **Game overlay** to release the shortcut. It starts off each time you launch Selah.
+
+See [compatibility and the test scene](overlay.md) before using it with a game.
+
 ## Save your place
 
 Point at a word and press **K**. That word turns gold. The next time you open Selah, it returns to that word and translation. Select **Resume** or press **Shift+K** to return while reading elsewhere. Press **K** over the gold word again to clear it.
