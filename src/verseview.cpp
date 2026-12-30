@@ -164,8 +164,6 @@ void VerseView::paintEvent(QPaintEvent *e) {
   const qreal em = QFontMetricsF(font).height(), pad = em * .26, lead = em * 1.26;
   QFont number = Theme::ui(1.0, true);
   number.setPointSizeF(points * .68);
-  if (hasOther() && !stacked)
-    p.fillRect(QRectF(columnX(1) - gap / 2, 0, 1, viewport()->height()).toRect(), t.line);
   if (header > 0 && top < header + em) {        // name the two columns
     p.setFont(Theme::ui(.95, true));
     p.setPen(t.subheading);
@@ -260,6 +258,9 @@ void VerseView::paintEvent(QPaintEvent *e) {
       p.restore();
     }
   }
+  // Keep the divider visible across the selected and highlighted rows.
+  if (hasOther() && !stacked)
+    p.fillRect(QRectF(columnX(1) - gap / 2, 0, 1, viewport()->height()).toRect(), t.line);
 }
 
 void VerseView::resizeEvent(QResizeEvent *e) {

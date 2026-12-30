@@ -16,6 +16,8 @@ public:
   bool native(void *message, qintptr *result);
 
 private:
+  bool registerNavigation();
+  void releaseNavigation();
   void toggle();
   void refresh(int direction = 0);
   void dismiss();

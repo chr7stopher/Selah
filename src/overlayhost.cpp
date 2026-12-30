@@ -53,6 +53,12 @@ bool OverlayHost::enable(bool on) {
       return false;
     }
     receiver = handle;
+    // Report an existing conflict while Selah's status bar is still visible.
+    if (!registerNavigation()) {
+      enable(false);
+      return false;
+    }
+    releaseNavigation();
   }
   return true;
 }
@@ -68,6 +74,22 @@ bool OverlayHost::native(void *message, qintptr *result) {
   return true;
 }
 
+bool OverlayHost::registerNavigation() {
+  const bool previous = RegisterHotKey(receiver, VK_F7, modifiers, VK_F7);
+  if (!previous || !RegisterHotKey(receiver, VK_F9, modifiers, VK_F9)) {
+    if (previous) UnregisterHotKey(receiver, VK_F7);
+    owner->statusBar()->showMessage(previous ? "Ctrl+Shift+F9 is unavailable. Overlay closed."
+                                              : "Ctrl+Shift+F7 is unavailable. Overlay closed.", 8000);
+    return false;
+  }
+  return true;
+}
+
+void OverlayHost::releaseNavigation() {
+  UnregisterHotKey(receiver, VK_F7);
+  UnregisterHotKey(receiver, VK_F9);
+}
+
 void OverlayHost::toggle() {
   if (target) return dismiss();
   HWND window = GetForegroundWindow();
@@ -77,14 +99,7 @@ void OverlayHost::toggle() {
     return;
   }
   area = clientArea(window);
-  if (area.isEmpty()) return;
-  const bool previous = RegisterHotKey(receiver, VK_F7, modifiers, VK_F7);
-  if (!previous || !RegisterHotKey(receiver, VK_F9, modifiers, VK_F9)) {
-    if (previous) UnregisterHotKey(receiver, VK_F7);
-    owner->statusBar()->showMessage(previous ? "Ctrl+Shift+F9 is unavailable. Overlay closed."
-                                              : "Ctrl+Shift+F7 is unavailable. Overlay closed.", 8000);
-    return;
-  }
+  if (area.isEmpty() || !registerNavigation()) return;
   target = window;
   card.start(reader->where(), reader->edition(), reader->points());
   card.place(area);
@@ -106,8 +121,7 @@ void OverlayHost::dismiss() {
   if (!target) return;
   target = nullptr;
   timer.stop();
-  UnregisterHotKey(receiver, VK_F7);
-  UnregisterHotKey(receiver, VK_F9);
+  releaseNavigation();
   card.hide();
 }
 #endif
