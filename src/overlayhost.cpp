@@ -48,12 +48,12 @@ OverlayHost::~OverlayHost() { enable(false); }
 bool OverlayHost::enable(bool on) {
   if (!on) {
     dismiss();
-    if (receiver) UnregisterHotKey(receiver, VK_F8);
+    if (receiver) UnregisterHotKey(receiver, VK_INSERT);
     receiver = nullptr;
   } else if (!receiver) {
     HWND handle = reinterpret_cast<HWND>(owner->winId());
-    if (!handle || !RegisterHotKey(handle, VK_F8, MOD_NOREPEAT, VK_F8)) {
-      owner->statusBar()->showMessage("F8 is unavailable. The overlay is off.", 8000);
+    if (!handle || !RegisterHotKey(handle, VK_INSERT, MOD_NOREPEAT, VK_INSERT)) {
+      owner->statusBar()->showMessage("Insert is unavailable. The overlay is off.", 8000);
       return false;
     }
     receiver = handle;
@@ -64,7 +64,7 @@ bool OverlayHost::enable(bool on) {
 bool OverlayHost::native(void *message, qintptr *result) {
   const auto *m = static_cast<MSG *>(message);
   if (!receiver || m->message != WM_HOTKEY || m->hwnd != receiver) return false;
-  if (m->wParam == VK_F8) {
+  if (m->wParam == VK_INSERT) {
     toggle();
     *result = 0;
     return true;
@@ -103,7 +103,7 @@ void OverlayHost::toggle() {
   HWND window = GetForegroundWindow();
   if (!window || window == GetDesktopWindow() || window == GetShellWindow() ||
       QWidget::find(reinterpret_cast<WId>(window))) {
-    owner->statusBar()->showMessage("Switch to another app, then press F8.", 6000);
+    owner->statusBar()->showMessage("Switch to another app, then press Insert.", 6000);
     return;
   }
   area = clientArea(window);

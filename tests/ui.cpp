@@ -80,55 +80,69 @@ int main(int argc, char **argv) {
     CHECK(card.windowFlags().testFlag(Qt::WindowDoesNotAcceptFocus));
     CHECK(card.windowFlags().testFlag(Qt::WindowStaysOnTopHint));
     CHECK(card.testAttribute(Qt::WA_ShowWithoutActivating));
-    card.start({43, 14, 6}, edition, 13);
+    const Range first = bible.section(43, 14, 1), last = bible.section(43, 14, 31);
+    const Range next = bible.section(43, 15, 1);
+    card.start(first.start(), edition, 13);
     card.place(large);
-    CHECK(large.contains(card.geometry()));
-    CHECK(card.accessibleDescription() == bible.verse(edition, {43, 14, 6}));
+    CHECK(large.contains(card.geometry()) && card.current() == first && card.pageIndex() == 0);
+    CHECK(card.accessibleName().contains(bible.label(first)));
+    for (int v = first.first; v <= first.last; ++v)
+      CHECK(card.accessibleDescription().contains(bible.verse(edition, {43, 14, v})));
     CHECK(card.grab().save(out + "/overlay.png"));
-    card.navigate(Qt::Key_Down);
-    CHECK(card.current() == (Ref{43, 14, 7}));
-    card.navigate(Qt::Key_Up);
-    CHECK(card.current() == (Ref{43, 14, 6}));
+    // Jump straight to the next section, even with unread pages left.
     card.navigate(Qt::Key_Right);
-    CHECK(card.current() == (Ref{43, 15, 1}));
+    CHECK(card.current() == bible.section(43, 14, first.last + 1) && card.pageIndex() == 0);
+    card.navigate(Qt::Key_Up);
+    CHECK(card.current() == first && card.pageIndex() == card.pageCount() - 1);
+    card.navigate(Qt::Key_Down);
+    CHECK(card.current().first == first.last + 1 && card.pageIndex() == 0);
+    card.navigate(Qt::Key_Right);
+    CHECK(card.current() == last && card.pageIndex() == 0);
+    card.navigate(Qt::Key_Right);
+    CHECK(card.current() == next && card.pageIndex() == 0);
     card.navigate(Qt::Key_Left);
-    CHECK(card.current() == (Ref{43, 14, 1}));
-    card.start({17, 8, 9}, edition, 28); // Esther's long verse needs several pages
+    CHECK(card.current() == last && card.pageIndex() == 0);
+    card.navigate(Qt::Key_Down);
+    const int savedPage = card.pageIndex();
+    card.start(first.start(), edition, 13); // Hide and reopen with the reader unchanged.
+    card.place(large);
+    CHECK(card.current() == last && card.pageIndex() == savedPage);
+
+    // Open at the selected verse, then page across the chapter boundary and back.
+    card.start({43, 14, 31}, edition, 18);
     card.place(small);
-    CHECK(small.contains(card.geometry()) && card.pageCount() > 1);
+    CHECK(small.contains(card.geometry()) && card.current() == last && card.pageIndex() > 0);
     const int pages = card.pageCount();
-    for (int i = 1; i <= pages; ++i) {
+    for (int i = card.pageIndex() + 1; i < pages; ++i) {
       card.navigate(Qt::Key_Down);
       card.place(small);
-      CHECK(small.contains(card.geometry()));
-      CHECK(card.current().v == (i == pages ? 10 : 9));
+      CHECK(small.contains(card.geometry()) && card.current() == last && card.pageIndex() == i);
     }
+    card.navigate(Qt::Key_Down);
+    CHECK(card.current() == next && card.pageIndex() == 0);
     card.navigate(Qt::Key_Up);
-    CHECK(card.current().v == 9 && card.pageIndex() == pages - 1);
+    CHECK(card.current() == last && card.pageIndex() == pages - 1);
     card.place(large);
-    CHECK(large.contains(card.geometry()) && card.pageIndex() < card.pageCount());
-    card.navigate(Qt::Key_Left);
-    CHECK(card.current() == (Ref{17, 7, 1}) && card.pageIndex() == 0);
+    CHECK(large.contains(card.geometry()) && card.current() == last && card.pageIndex() < card.pageCount());
+
     card.start({43, 1, 1}, edition, 13);
     card.place(large);
-    card.navigate(Qt::Key_Up);
-    CHECK(card.current().b == 42 && card.current().c == 24);
-    card.navigate(Qt::Key_Down);
-    CHECK(card.current() == (Ref{43, 1, 1}));
     card.navigate(Qt::Key_Left);
-    CHECK(card.current() == (Ref{42, 24, 1}));
+    CHECK(card.current() == bible.section(42, 24, 53));
     card.navigate(Qt::Key_Right);
-    CHECK(card.current() == (Ref{43, 1, 1}));
+    CHECK(card.current() == bible.section(43, 1, 1));
     card.start({1, 1, 1}, edition, 13);
     card.place(large);
     card.navigate(Qt::Key_Up);
     card.navigate(Qt::Key_Left);
-    CHECK(card.current() == (Ref{1, 1, 1}));
+    CHECK(card.current() == bible.section(1, 1, 1) && card.pageIndex() == 0);
     card.start({66, 22, 21}, edition, 13);
     card.place(large);
+    const int end = card.pageCount() - 1;
+    for (int i = card.pageIndex(); i < end; ++i) card.navigate(Qt::Key_Down);
     card.navigate(Qt::Key_Right);
     card.navigate(Qt::Key_Down);
-    CHECK(card.current() == (Ref{66, 22, 21}));
+    CHECK(card.current() == bible.section(66, 22, 21) && card.pageIndex() == end);
     CHECK(w.reader->where() == original && !card.isVisible());
   }
 

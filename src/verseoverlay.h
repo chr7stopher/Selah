@@ -11,17 +11,21 @@ public:
   void start(Ref verse, int edition, int points);
   void place(const QRect &area);
   void navigate(Qt::Key key);
-  Ref current() const { return ref; }
+  Range current() const { return section; }
   int pageCount() const { return (lines.lineCount() + perPage - 1) / perPage; }
   int pageIndex() const { return page; }
 protected:
   void paintEvent(QPaintEvent *) override;
 private:
-  void layoutVerse();
+  void loadSection(Ref verse);
+  void layoutSection();
   Bible &bible;
-  Ref ref;
+  Ref source;
+  Range section;
   int edition = 0;
   QRect area;
   QTextLayout lines;
+  QList<int> verseStarts;
+  int startOffset = 0;
   int page = 0, perPage = 1, lead = 0;
 };

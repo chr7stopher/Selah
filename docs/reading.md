@@ -28,9 +28,9 @@ The book groups follow Lifeway’s Bible Bookshelf and Cru’s study guide. Sect
 
 ## Read over a game on Windows
 
-Open a verse, check **View → Game overlay** and switch to a windowed or borderless game that allows overlays. Press **F8** to show or hide the verse. Use **↑ ↓** for verses and **← →** for chapters. Long verses turn one page at a time. Hide the card to give the game its arrow keys back.
+Open a verse, check **View → Game overlay** and switch to a windowed or borderless game that allows overlays. Press **Insert** to show or hide the card. Use **← →** to jump between sections and **↑ ↓** to turn pages. Both continue into the next or previous chapter and across books. Hide the card to give the game its arrow keys back.
 
-Switching away closes the card. Opening it again starts from the main reader. The card ignores clicks and leaves your notes, progress and saved word alone. Uncheck **Game overlay** to release the shortcut. It starts off each time you launch Selah.
+Switching away hides the card. Reopening it resumes your page during this session unless you change the selected verse or translation in the main reader. The card ignores clicks and leaves your notes, progress and saved word alone. Uncheck **Game overlay** to release Insert. It starts off each time you launch Selah.
 
 See [compatibility and the test scene](overlay.md) before using it with a game.
 
