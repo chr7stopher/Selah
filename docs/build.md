@@ -1,4 +1,4 @@
-# Build Selah v2.0
+# Build Selah v2.1
 
 Selah uses C++17, Qt 6 Widgets, PhantomStyle and the SQLite amalgamation. The application runs offline. Dependency downloads are a build-time step. The Windows ZIP contains the executable, the database, replaceable Qt DLLs, the Windows platform plugin and license texts.
 
@@ -37,10 +37,10 @@ The core suite tests references, search, section boundaries, commentary selectio
 
 ```sh
 sh windows/package.sh
-(cd dist && sha256sum --check Selah-v2.0-Windows-x64.zip.sha256)
+(cd dist && sha256sum --check Selah-v2.1-Windows-x64.zip.sha256)
 ```
 
-The two release assets are in `dist/`. To check the package on Windows, put both assets in the checkout’s `dist` folder and run `./windows/smoke.ps1` in PowerShell 7. Close any other copy first. The check extracts the ZIP to a temporary folder, verifies the executable version, starts the reader with a temporary profile and checks for a responsive window.
+The two release assets are in `dist/`. To check the package on Windows, put both assets in the checkout’s `dist` folder and run `./windows/smoke.ps1` in PowerShell 7. Close any other copy first. The check extracts the ZIP to a temporary folder, verifies the executable version, starts the reader with a temporary profile and checks for a responsive window. It also verifies that Selah claims Insert at startup, leaves the arrows free while hidden and releases Insert on exit.
 
 ## Bible data and test cases
 
@@ -56,7 +56,7 @@ build-linux/selah-tests build-linux/selah.db build-linux/v1-fixtures.json
 
 ## Release notes
 
-The [v2.0 release description](releases/v2.0.md) is kept with the source. When that file changes on the main branch, GitHub updates the release text and keeps the existing download and checksum.
+The [v2.1 release description](releases/v2.1.md) is kept with the source. When that file changes on the main branch, GitHub updates the release text and keeps the existing download and checksum.
 
 ## Source layout
 

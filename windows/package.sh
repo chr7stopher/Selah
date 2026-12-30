@@ -19,6 +19,6 @@ cp third_party/phantom/LICENSE.LGPL-2.1 "$out/licenses/PhantomStyle LGPL-2.1.txt
 cp third_party/phantom/LICENSE-hsluv-c.md "$out/licenses/hsluv-c MIT.txt"
 cp SOURCES.txt windows/licenses/* "$out/licenses/"
 cd dist
-zip -q -9 -r -FS Selah-v2.0-Windows-x64.zip Selah
-sha256sum Selah-v2.0-Windows-x64.zip >Selah-v2.0-Windows-x64.zip.sha256
-sha256sum -c Selah-v2.0-Windows-x64.zip.sha256
+zip -q -9 -r -FS Selah-v2.1-Windows-x64.zip Selah
+sha256sum Selah-v2.1-Windows-x64.zip >Selah-v2.1-Windows-x64.zip.sha256
+sha256sum -c Selah-v2.1-Windows-x64.zip.sha256

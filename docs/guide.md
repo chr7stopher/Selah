@@ -1,8 +1,6 @@
 # A look inside Selah
 
-[Download for Windows](https://github.com/chr7stopher/Selah/releases/download/v2.0/Selah-v2.0-Windows-x64.zip) · [Reading guide](reading.md) · [Home](../README.md)
-
-**Preview** · These images show the [upcoming update](https://github.com/chr7stopher/Selah/pull/1). The v2.0 download still uses the earlier themes and reader without the overlay.
+[Download for Windows](https://github.com/chr7stopher/Selah/releases/download/v2.1/Selah-v2.1-Windows-x64.zip) · [Reading guide](reading.md) · [Home](../README.md)
 
 ## What Jesus promises
 
@@ -44,7 +42,7 @@ Keep going across chapters and books in either direction. Hide the card to retur
 
 ![Genesis 14:17–24 in one section, with shortcut hints and a gold marker under section three](overlay.png)
 
-Use the overlay with windowed or borderless games that allow it. Mouse clicks pass through the card. Uncheck **View → Game overlay** to release Insert for the rest of the session. [Overlay guide and compatibility](https://github.com/chr7stopher/Selah/blob/feature/ocean-reader-overlay/docs/overlay.md)
+Use the overlay with windowed or borderless games that allow it. Mouse clicks pass through the card. Uncheck **View → Game overlay** to release Insert for the rest of the session. [Overlay guide and compatibility](overlay.md)
 
 ## Bookshelf
 

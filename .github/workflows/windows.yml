@@ -79,7 +79,7 @@ jobs:
         run: ./windows/smoke.ps1
 
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0' && startsWith(github.event.head_commit.message, 'Release Selah v2.0 for Windows')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.1' && startsWith(github.event.head_commit.message, 'Release Selah v2.1 for Windows')
     needs: windows
     runs-on: ubuntu-24.04
     permissions:
@@ -97,6 +97,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          sha256sum --check Selah-v2.0-Windows-x64.zip.sha256
-          gh release create v2.0 --target "$GITHUB_SHA" --latest --title "Selah v2.0 for Windows" \
-            --notes-file ../docs/releases/v2.0.md Selah-v2.0-Windows-x64.zip Selah-v2.0-Windows-x64.zip.sha256
+          sha256sum --check Selah-v2.1-Windows-x64.zip.sha256
+          gh release create v2.1 --target "$GITHUB_SHA" --latest --title "Selah v2.1 for Windows" \
+            --notes-file ../docs/releases/v2.1.md Selah-v2.1-Windows-x64.zip Selah-v2.1-Windows-x64.zip.sha256

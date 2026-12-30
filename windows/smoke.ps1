@@ -41,7 +41,7 @@ function Assert-OverlayShortcuts([string]$stage) {
     }
 }
 Assert-OverlayShortcuts 'before launch'
-$zip = Resolve-Path 'dist/Selah-v2.0-Windows-x64.zip'
+$zip = Resolve-Path 'dist/Selah-v2.1-Windows-x64.zip'
 $expected = ((Get-Content "$zip.sha256" -Raw) -split '\s+')[0]
 if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw 'Invalid ZIP digest' }
 $root = Join-Path ([IO.Path]::GetTempPath()) ("Selah test " + [guid]::NewGuid())
@@ -51,7 +51,7 @@ $app = $null
 try {
     Expand-Archive -LiteralPath $zip -DestinationPath $root
     $exe = Join-Path $root 'Selah/Selah.exe'
-    if ((Get-Item $exe).VersionInfo.ProductVersion -ne '2.0.0') { throw 'Unexpected product version' }
+    if ((Get-Item $exe).VersionInfo.ProductVersion -ne '2.1.0') { throw 'Unexpected product version' }
     [SelahHotKeyProbe]::CheckSmallIcon($exe)
     Write-Host 'Windows extracted the small relaunch icon from Selah.exe.'
     $env:SELAH_DATA = $profilePath

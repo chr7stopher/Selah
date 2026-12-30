@@ -1,9 +1,9 @@
-name: Update v2.0 release notes
+name: Update v2.1 release notes
 
 on:
   push:
     branches: [main]
-    paths: [docs/releases/v2.0.md]
+    paths: [docs/releases/v2.1.md]
 
 permissions:
   contents: write
@@ -21,4 +21,4 @@ jobs:
       - name: Update the description without replacing the download
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release edit v2.0 --notes-file docs/releases/v2.0.md
+        run: gh release edit v2.1 --notes-file docs/releases/v2.1.md
